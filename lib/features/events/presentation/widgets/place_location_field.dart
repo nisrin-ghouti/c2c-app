@@ -190,6 +190,7 @@ class _PlaceLocationFieldState extends State<PlaceLocationField> {
             child: SizedBox(
               height: 150,
               child: FlutterMap(
+                key: ValueKey('$latitude,$longitude'),
                 options: MapOptions(
                   initialCenter: LatLng(latitude, longitude),
                   initialZoom: 16,
@@ -199,8 +200,12 @@ class _PlaceLocationFieldState extends State<PlaceLocationField> {
                 ),
                 children: [
                   TileLayer(
+                    // CARTO's public raster tiles now return an
+                    // "API key required" placeholder, so the preview
+                    // was a blank square with a pin on it.
                     urlTemplate:
-                        'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                        'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+                    subdomains: const ['a', 'b', 'c'],
                     userAgentPackageName: 'com.c2c.connecttocollect',
                   ),
                   MarkerLayer(
@@ -224,7 +229,7 @@ class _PlaceLocationFieldState extends State<PlaceLocationField> {
           ),
           const SizedBox(height: 4),
           const Text(
-            '© OpenStreetMap © CARTO',
+            '© OpenStreetMap France © OpenStreetMap',
             style: TextStyle(fontSize: 11, color: AppColors.mutedForeground),
           ),
         ],
