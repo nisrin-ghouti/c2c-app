@@ -704,16 +704,35 @@ class _CtaSection extends StatelessWidget {
     );
   }
 
-  Widget _scanButton() {
+  Widget _attendanceButton({
+    required String label,
+    required IconData icon,
+    required VoidCallback? onPressed,
+    bool loading = false,
+  }) {
     return OutlinedButton.icon(
-      onPressed: onScanToCheckIn,
+      onPressed: loading ? null : onPressed,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
       ),
-      icon: const Icon(Icons.qr_code_scanner, size: 18),
-      label: Text(l10n.eventScanToCheckInAction),
+      icon: loading
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            )
+          : Icon(icon, size: 18),
+      label: Text(label),
+    );
+  }
+
+  Widget _scanButton() {
+    return _attendanceButton(
+      label: l10n.eventScanToCheckInAction,
+      icon: Icons.qr_code_scanner,
+      onPressed: onScanToCheckIn,
     );
   }
 
@@ -742,10 +761,11 @@ class _CtaSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PrimaryGradientButton(
+            _attendanceButton(
               label: l10n.attendanceConfirmAction,
+              icon: Icons.my_location,
+              onPressed: onConfirm,
               loading: busy,
-              onPressed: busy ? null : onConfirm,
             ),
             const SizedBox(height: 10),
             _scanButton(),

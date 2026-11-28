@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/inline_banner.dart';
-import '../../../../core/widgets/primary_gradient_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
@@ -422,14 +421,17 @@ class _SessionStatus extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (canConfirm) ...[
-              PrimaryGradientButton(
+              _SessionActionButton(
                 label: l10n.attendanceConfirmAction,
+                icon: Icons.my_location,
                 loading: confirming,
-                onPressed: confirming ? null : onConfirm,
+                onPressed: onConfirm,
               ),
               const SizedBox(height: 8),
             ],
-            OutlinedButton.icon(
+            _SessionActionButton(
+              label: l10n.eventScanToCheckInAction,
+              icon: Icons.qr_code_scanner,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => EventAttendanceScanScreen(
@@ -439,8 +441,6 @@ class _SessionStatus extends StatelessWidget {
                   ),
                 ),
               ),
-              icon: const Icon(Icons.qr_code_scanner, size: 18),
-              label: Text(l10n.eventScanToCheckInAction),
             ),
             const SizedBox(height: 8),
             InlineBanner(
@@ -452,6 +452,40 @@ class _SessionStatus extends StatelessWidget {
       case EventRegistrationStatus.notRegistered:
         return const SizedBox.shrink();
     }
+  }
+}
+
+class _SessionActionButton extends StatelessWidget {
+  const _SessionActionButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.loading = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: loading ? null : onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(54),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+      ),
+      icon: loading
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            )
+          : Icon(icon, size: 18),
+      label: Text(label),
+    );
   }
 }
 

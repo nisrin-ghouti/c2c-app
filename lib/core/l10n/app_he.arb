@@ -303,8 +303,8 @@
   "eventScanTitle": "סריקה לצורך רישום נוכחות",
   "eventScanGenericHeading": "סרוק את קוד ה-QR של כל אירוע כדי לבצע צ'ק-אין",
   "eventScanToCheckInAction": "סריקה לרישום נוכחות",
-  "attendanceConfirmAction": "אישור נוכחות",
-  "attendanceConfirmNotificationTitle": "אישור נוכחות",
+  "attendanceConfirmAction": "אישור נוכחות לפי מיקום",
+  "attendanceConfirmNotificationTitle": "אישור נוכחות לפי מיקום",
   "attendanceConfirmNotificationBody": "לחצו לאישור הנוכחות ב{title}",
   "@attendanceConfirmNotificationBody": {
     "placeholders": {

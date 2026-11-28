@@ -935,10 +935,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get eventScanToCheckInAction => 'סריקה לרישום נוכחות';
 
   @override
-  String get attendanceConfirmAction => 'אישור נוכחות';
+  String get attendanceConfirmAction => 'אישור נוכחות לפי מיקום';
 
   @override
-  String get attendanceConfirmNotificationTitle => 'אישור נוכחות';
+  String get attendanceConfirmNotificationTitle => 'אישור נוכחות לפי מיקום';
 
   @override
   String attendanceConfirmNotificationBody(String title) {
