@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../entities/attendance_prompt.dart';
 import '../entities/audience_group.dart';
 import '../entities/campus_event.dart';
 import '../entities/event_visibility_target.dart';
@@ -145,6 +146,19 @@ abstract interface class EventsRepository {
   /// points atomically server-side. The token itself already encodes which
   /// event/session it belongs to.
   Future<EventScanResult> scanEventAttendance(String token);
+
+  /// The signed-in student confirms their own attendance. [sessionId] is
+  /// required for a program session and omitted for a one-time event.
+  /// Accepted only while that event or session is in progress.
+  Future<EventScanResult> confirmOwnAttendance(
+    String eventId, {
+    String? sessionId,
+  });
+
+  /// Upcoming confirm-attendance alerts for the signed-in student: registered
+  /// (and accepted, when the event requires it), not yet attended, not ended.
+  /// [languageCode] picks the title shown on the notification.
+  Future<List<AttendancePrompt>> listAttendancePrompts(String languageCode);
 
   /// Host/admin only — registered/attended/missed counts for the
   /// Statistics screen. "Registered" always reflects the parent program's

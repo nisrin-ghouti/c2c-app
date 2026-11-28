@@ -910,6 +910,24 @@ class AppLocalizationsHe extends AppLocalizations {
   String get eventScanToCheckInAction => 'סריקה לרישום נוכחות';
 
   @override
+  String get attendanceConfirmAction => 'אישור נוכחות';
+
+  @override
+  String get attendanceConfirmNotificationTitle => 'אישור נוכחות';
+
+  @override
+  String attendanceConfirmNotificationBody(String title) {
+    return 'לחצו לאישור הנוכחות ב$title';
+  }
+
+  @override
+  String get attendanceConfirmNotOpen =>
+      'אפשר לאשר נוכחות מתחילת האירוע ועד סופו.';
+
+  @override
+  String get attendanceConfirmError => 'לא ניתן היה לאשר את הנוכחות.';
+
+  @override
   String eventScanSuccess(int points) {
     return 'צברת $points נקודות!';
   }

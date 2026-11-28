@@ -88,6 +88,9 @@ final setEventQrEnabledProvider = Provider((ref) {
 final scanEventAttendanceProvider = Provider((ref) {
   return ref.watch(eventsRepositoryProvider).scanEventAttendance;
 });
+final confirmOwnAttendanceProvider = Provider((ref) {
+  return ref.watch(eventsRepositoryProvider).confirmOwnAttendance;
+});
 final getEventStatsProvider = Provider((ref) {
   return ref.watch(eventsRepositoryProvider).getEventStats;
 });

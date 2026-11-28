@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +15,8 @@ import 'core/storage/shared_preferences_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/root_scaffold_messenger.dart';
 import 'features/auth/presentation/providers/auth_providers.dart';
+import 'features/events/presentation/attendance_prompts.dart';
+import 'features/events/presentation/providers/events_providers.dart';
 import 'features/onboarding/presentation/controllers/guided_matching_tour_controller.dart';
 import 'features/onboarding/presentation/controllers/tour_resume_controller.dart';
 
@@ -54,6 +58,19 @@ class _C2CAppState extends ConsumerState<C2CApp> with WidgetsBindingObserver {
     // while nobody was listening. Without this, "blocked while backgrounded"
     // stayed undetected until the process was killed.
     ref.invalidate(currentUserBanProvider);
+    _syncAttendancePrompts();
+  }
+
+  void _syncAttendancePrompts() {
+    final signedIn = ref.read(authSessionProvider).valueOrNull?.userId != null;
+    unawaited(
+      syncAttendancePrompts(
+        signedIn: signedIn,
+        languageCode: ref.read(localeControllerProvider).languageCode,
+        events: ref.read(eventsRepositoryProvider),
+        push: ref.read(pushServiceProvider),
+      ),
+    );
   }
 
   @override
@@ -74,6 +91,9 @@ class _C2CAppState extends ConsumerState<C2CApp> with WidgetsBindingObserver {
     ref.listen(authSessionProvider, (previous, next) {
       final signedIn = next.valueOrNull?.userId != null;
       if (signedIn) ref.read(pushServiceProvider).registerToken();
+      if (previous?.valueOrNull?.userId != next.valueOrNull?.userId) {
+        _syncAttendancePrompts();
+      }
     });
 
     // Push copy is rendered server-side per device from the language this
@@ -84,6 +104,7 @@ class _C2CAppState extends ConsumerState<C2CApp> with WidgetsBindingObserver {
     ref.listen(localeControllerProvider, (previous, next) {
       if (previous == next) return;
       ref.read(pushServiceProvider).syncLanguage();
+      _syncAttendancePrompts();
     });
 
     // Persist the guided-matching tour's current step (for exact-step resume
@@ -101,7 +122,9 @@ class _C2CAppState extends ConsumerState<C2CApp> with WidgetsBindingObserver {
     if (!_tourResumeAttempted) {
       _tourResumeAttempted = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) attemptTourResume(context, router);
+        if (!context.mounted) return;
+        attemptTourResume(context, router);
+        _syncAttendancePrompts();
       });
     }
     ref.listen(currentUserBanProvider, (previous, next) async {

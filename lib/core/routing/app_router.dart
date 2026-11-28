@@ -147,8 +147,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.eventByIdPattern,
-        builder: (_, state) =>
-            EventByIdScreen(eventId: state.pathParameters['eventId']!),
+        builder: (_, state) {
+          final session = state.uri.queryParameters['session'];
+          return EventByIdScreen(
+            eventId: state.pathParameters['eventId']!,
+            confirmOnOpen: state.uri.queryParameters['confirm'] == '1',
+            confirmSessionId: session == null || session.isEmpty
+                ? null
+                : session,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.myEvents,

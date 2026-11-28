@@ -9,6 +9,10 @@ enum EventScanStatus {
   alreadyScanned,
   notRegistered,
   notAccepted,
+
+  /// The self-confirm window is closed: the event or session has not started,
+  /// or it has already ended.
+  notOpen,
   invalid,
 }
 

@@ -1,7 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/locale_controller.dart';
+import '../../../../core/push/push_service.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../home/presentation/controllers/home_controller.dart';
 import '../../domain/entities/event_action_result.dart';
 import '../../domain/entities/event_cancel_result.dart';
+import '../../domain/entities/event_scan_result.dart';
+import '../attendance_prompts.dart';
 import '../providers/events_providers.dart';
 
 /// Tracks which event ids currently have an in-flight register/cancel/
@@ -30,13 +38,28 @@ class EventActionsController extends StateNotifier<Set<String>> {
     // accepted — exactly the "waiting for approval" state — so this has to be
     // re-read for the CTA to settle on it without a restart.
     _ref.invalidate(myAcceptedProgramIdsProvider);
+    _ref.invalidate(eventSessionsProvider);
+    _ref.invalidate(homeDashboardProvider);
+  }
+
+  void _syncPrompts() {
+    final signedIn = _ref.read(currentAuthSessionProvider).userId != null;
+    unawaited(syncAttendancePrompts(
+      signedIn: signedIn,
+      languageCode: _ref.read(localeControllerProvider).languageCode,
+      events: _ref.read(eventsRepositoryProvider),
+      push: _ref.read(pushServiceProvider),
+    ));
   }
 
   Future<EventActionResult> register(String eventId) async {
     state = {...state, eventId};
     try {
       final result = await _ref.read(registerForEventProvider)(eventId);
-      if (result == EventActionResult.ok) _refreshLists();
+      if (result == EventActionResult.ok) {
+        _refreshLists();
+        _syncPrompts();
+      }
       return result;
     } finally {
       state = {...state}..remove(eventId);
@@ -47,10 +70,38 @@ class EventActionsController extends StateNotifier<Set<String>> {
     state = {...state, eventId};
     try {
       final result = await _ref.read(cancelEventRegistrationProvider)(eventId);
-      if (result == EventCancelResult.ok) _refreshLists();
+      if (result == EventCancelResult.ok) {
+        _refreshLists();
+        _syncPrompts();
+      }
       return result;
     } finally {
       state = {...state}..remove(eventId);
+    }
+  }
+
+  /// [sessionId] is the program session being confirmed. A one-time event
+  /// leaves it null. The busy key is the session when there is one, so two
+  /// sessions of the same program don't share a spinner.
+  Future<EventScanResult> confirmAttendance(
+    String eventId, {
+    String? sessionId,
+  }) async {
+    final key = sessionId ?? eventId;
+    state = {...state, key};
+    try {
+      final result = await _ref.read(confirmOwnAttendanceProvider)(
+        eventId,
+        sessionId: sessionId,
+      );
+      if (result.status == EventScanStatus.confirmed ||
+          result.status == EventScanStatus.alreadyScanned) {
+        _refreshLists();
+        _syncPrompts();
+      }
+      return result;
+    } finally {
+      state = {...state}..remove(key);
     }
   }
 

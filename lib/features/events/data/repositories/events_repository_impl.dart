@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../../domain/entities/acceptance_mode.dart';
+import '../../domain/entities/attendance_prompt.dart';
 import '../../domain/entities/audience_group.dart';
 import '../../domain/entities/campus_event.dart';
 import '../../domain/entities/event_visibility_target.dart';
@@ -294,7 +295,75 @@ class EventsRepositoryImpl implements EventsRepository {
 
   @override
   Future<EventScanResult> scanEventAttendance(String token) async {
-    final result = await _remote.scanEventAttendance(token);
+    return _attendanceResult(await _remote.scanEventAttendance(token));
+  }
+
+  @override
+  Future<EventScanResult> confirmOwnAttendance(
+    String eventId, {
+    String? sessionId,
+  }) async {
+    return _attendanceResult(
+      await _remote.confirmOwnAttendance(eventId, sessionId: sessionId),
+    );
+  }
+
+  @override
+  Future<List<AttendancePrompt>> listAttendancePrompts(
+    String languageCode,
+  ) async {
+    final events = await getMyEvents();
+    final accepted = await getMyAcceptedProgramIds();
+    final prompts = <AttendancePrompt>[];
+
+    for (final event in events) {
+      if (event.registrationStatus == EventRegistrationStatus.notRegistered) {
+        continue;
+      }
+      if (event.requiresApproval && !accepted.contains(event.id)) continue;
+
+      if (event.eventKind == EventKind.program) {
+        if (event.registrationStatus == EventRegistrationStatus.attended) {
+          continue;
+        }
+        final sessions = await getEventSessions(event.id);
+        for (final session in sessions) {
+          if (session.registrationStatus != EventRegistrationStatus.registered) {
+            continue;
+          }
+          if (session.hasEnded) continue;
+          prompts.add(
+            AttendancePrompt(
+              eventId: event.id,
+              sessionId: session.id,
+              title: session.localizedTitle(languageCode),
+              startsAt: session.startsAt,
+              endsAt: session.endsAt,
+            ),
+          );
+        }
+        continue;
+      }
+
+      if (event.registrationStatus != EventRegistrationStatus.registered) {
+        continue;
+      }
+      if (event.hasEnded) continue;
+      prompts.add(
+        AttendancePrompt(
+          eventId: event.id,
+          title: event.localizedTitle(languageCode),
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+        ),
+      );
+    }
+
+    prompts.sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    return prompts;
+  }
+
+  EventScanResult _attendanceResult(Map<String, dynamic> result) {
     final status = switch (result['status']) {
       'ok' => EventScanStatus.confirmed,
       'scanning_closed' => EventScanStatus.scanningClosed,
@@ -302,6 +371,7 @@ class EventsRepositoryImpl implements EventsRepository {
       'already_scanned' => EventScanStatus.alreadyScanned,
       'not_registered' => EventScanStatus.notRegistered,
       'not_accepted' => EventScanStatus.notAccepted,
+      'not_open' => EventScanStatus.notOpen,
       _ => EventScanStatus.invalid,
     };
     return EventScanResult(
@@ -385,24 +455,12 @@ class EventsRepositoryImpl implements EventsRepository {
     String studentId, {
     String? sessionId,
   }) async {
-    final result = await _remote.confirmAttendanceByStudentId(
-      eventId,
-      studentId,
-      sessionId: sessionId,
-    );
-    final status = switch (result['status']) {
-      'ok' => EventScanStatus.confirmed,
-      'scanning_closed' => EventScanStatus.scanningClosed,
-      'expired' => EventScanStatus.expired,
-      'already_scanned' => EventScanStatus.alreadyScanned,
-      'not_registered' => EventScanStatus.notRegistered,
-      'not_accepted' => EventScanStatus.notAccepted,
-      _ => EventScanStatus.invalid,
-    };
-    return EventScanResult(
-      status: status,
-      points: (result['points'] as num?)?.toInt() ?? 0,
-      eventTitle: result['event_title'] as String?,
+    return _attendanceResult(
+      await _remote.confirmAttendanceByStudentId(
+        eventId,
+        studentId,
+        sessionId: sessionId,
+      ),
     );
   }
 

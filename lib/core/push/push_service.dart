@@ -6,8 +6,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../main.dart' show supabase;
 import '../localization/locale_controller.dart';
@@ -129,6 +132,23 @@ Future<void> notificationBackgroundHandler(
   }
 }
 
+/// A confirm-attendance alert the phone shows at an event or session start.
+class ScheduledAttendanceNotification {
+  const ScheduledAttendanceNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.when,
+    required this.payload,
+  });
+
+  final int id;
+  final String title;
+  final String body;
+  final DateTime when;
+  final String payload;
+}
+
 /// Owns the device-side push lifecycle: permission, the FCM token (registered
 /// against the signed-in user), foreground display, and tap-to-open routing.
 ///
@@ -145,15 +165,17 @@ class PushService {
   final String Function() _languageCode;
 
   final _local = FlutterLocalNotificationsPlugin();
-  bool _initialized = false;
+  Future<void>? _ready;
   String? _lastToken;
+  String? _handledLocalPayload;
+  bool _zonesReady = false;
 
   /// One-time setup: permission, local-notification plugin + channel, and the
   /// foreground / tap listeners. Also registers the token if a session is
   /// already restored (cold start while logged in).
-  Future<void> init() async {
-    if (_initialized) return;
-    _initialized = true;
+  Future<void> init() => _ready ??= _init();
+
+  Future<void> _init() async {
 
     final settings = await FirebaseMessaging.instance.requestPermission();
     if (settings.authorizationStatus == AuthorizationStatus.denied) {
@@ -182,9 +204,7 @@ class PushService {
       settings: InitializationSettings(android: androidInit, iOS: iosInit),
       onDidReceiveNotificationResponse: (resp) {
         final payload = resp.payload;
-        if (payload != null && payload.isNotEmpty) {
-          _routeFromData(Map<String, dynamic>.from(jsonDecode(payload) as Map));
-        }
+        if (payload != null && payload.isNotEmpty) _openLocalPayload(payload);
       },
       onDidReceiveBackgroundNotificationResponse: notificationBackgroundHandler,
     );
@@ -204,7 +224,87 @@ class PushService {
 
     FirebaseMessaging.instance.onTokenRefresh.listen(_saveToken);
 
+    final launch = await _local.getNotificationAppLaunchDetails();
+    final launchPayload = launch?.notificationResponse?.payload;
+    if ((launch?.didNotificationLaunchApp ?? false) &&
+        launchPayload != null &&
+        launchPayload.isNotEmpty) {
+      _openLocalPayload(launchPayload);
+    }
+
     if (supabase.auth.currentUser != null) await registerToken();
+  }
+
+  void _openLocalPayload(String payload) {
+    if (payload == _handledLocalPayload) return;
+    _handledLocalPayload = payload;
+    try {
+      _routeFromData(Map<String, dynamic>.from(jsonDecode(payload) as Map));
+    } catch (e) {
+      debugPrint('PushService: local notification payload failed: $e');
+    }
+  }
+
+  /// Drops previously scheduled confirm-attendance alerts and schedules
+  /// [prompts]. Times already in the past are the caller's to filter out.
+  Future<void> replaceAttendancePrompts(
+    List<ScheduledAttendanceNotification> prompts,
+  ) async {
+    await init();
+    await clearAttendancePrompts();
+    if (prompts.isEmpty) return;
+    await _ensureLocalZone();
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _androidChannel.id,
+        _androidChannel.name,
+        channelDescription: _androidChannel.description,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@mipmap/ic_launcher',
+      ),
+      iOS: DarwinNotificationDetails(),
+    );
+    for (final prompt in prompts) {
+      try {
+        await _local.zonedSchedule(
+          id: prompt.id,
+          title: prompt.title,
+          body: prompt.body,
+          scheduledDate: tz.TZDateTime.from(prompt.when, tz.local),
+          notificationDetails: details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          payload: prompt.payload,
+        );
+      } catch (e) {
+        debugPrint('PushService: could not schedule attendance prompt: $e');
+      }
+    }
+  }
+
+  /// Cancels confirm-attendance alerts without touching chat or FCM notices.
+  Future<void> clearAttendancePrompts() async {
+    await init();
+    final pending = await _local.pendingNotificationRequests();
+    for (final request in pending) {
+      final payload = request.payload;
+      if (payload != null && payload.contains('"confirm_attendance"')) {
+        await _local.cancel(id: request.id);
+      }
+    }
+  }
+
+  Future<void> _ensureLocalZone() async {
+    if (_zonesReady) return;
+    tzdata.initializeTimeZones();
+    try {
+      final local = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(local.identifier));
+    } catch (e) {
+      debugPrint('PushService: using UTC for attendance prompts: $e');
+      tz.setLocalLocation(tz.UTC);
+    }
+    _zonesReady = true;
   }
 
   /// Fetches and stores this device's FCM token for the current user. Safe to
@@ -377,6 +477,17 @@ class PushService {
               ? AppRoutes.events
               : AppRoutes.eventById(eventId),
         );
+      case 'confirm_attendance':
+        final confirmEventId = data['event_id'] as String?;
+        if (confirmEventId == null || confirmEventId.isEmpty) {
+          _router.push(AppRoutes.events);
+        } else {
+          final sessionId = data['session_id'] as String?;
+          final query = sessionId == null || sessionId.isEmpty
+              ? 'confirm=1'
+              : 'confirm=1&session=$sessionId';
+          _router.push('${AppRoutes.eventById(confirmEventId)}?$query');
+        }
       default:
         _router.push(AppRoutes.notifications);
     }

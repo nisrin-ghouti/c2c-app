@@ -927,6 +927,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventScanToCheckInAction => 'Scan to check in';
 
   @override
+  String get attendanceConfirmAction => 'Confirm attendance';
+
+  @override
+  String get attendanceConfirmNotificationTitle => 'Confirm attendance';
+
+  @override
+  String attendanceConfirmNotificationBody(String title) {
+    return 'Tap to confirm you\'re at $title';
+  }
+
+  @override
+  String get attendanceConfirmNotOpen =>
+      'You can confirm attendance from the start of the event until it ends.';
+
+  @override
+  String get attendanceConfirmError => 'Could not confirm attendance.';
+
+  @override
   String eventScanSuccess(int points) {
     return 'You earned $points points!';
   }

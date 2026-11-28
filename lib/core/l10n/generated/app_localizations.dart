@@ -1792,6 +1792,36 @@ abstract class AppLocalizations {
   /// **'Scan to check in'**
   String get eventScanToCheckInAction;
 
+  /// No description provided for @attendanceConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm attendance'**
+  String get attendanceConfirmAction;
+
+  /// No description provided for @attendanceConfirmNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm attendance'**
+  String get attendanceConfirmNotificationTitle;
+
+  /// No description provided for @attendanceConfirmNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to confirm you\'re at {title}'**
+  String attendanceConfirmNotificationBody(String title);
+
+  /// No description provided for @attendanceConfirmNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You can confirm attendance from the start of the event until it ends.'**
+  String get attendanceConfirmNotOpen;
+
+  /// No description provided for @attendanceConfirmError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm attendance.'**
+  String get attendanceConfirmError;
+
   /// No description provided for @eventScanSuccess.
   ///
   /// In en, this message translates to:

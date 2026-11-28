@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../attendance_confirm_message.dart';
+import '../controllers/event_actions_controller.dart';
 import '../providers/events_providers.dart';
 import 'event_detail_screen.dart';
 
@@ -16,15 +18,59 @@ import 'event_detail_screen.dart';
 /// isn't entitled to simply comes back null and renders the not-found state —
 /// a forwarded link can't reveal a private event, and nothing about it needs a
 /// separate permission check here.
-class EventByIdScreen extends ConsumerWidget {
-  const EventByIdScreen({super.key, required this.eventId});
+class EventByIdScreen extends ConsumerStatefulWidget {
+  const EventByIdScreen({
+    super.key,
+    required this.eventId,
+    this.confirmOnOpen = false,
+    this.confirmSessionId,
+  });
 
   final String eventId;
 
+  /// The confirm-attendance notification opened this screen. The tap records
+  /// attendance once; refreshing the event afterwards must not record it again.
+  final bool confirmOnOpen;
+  final String? confirmSessionId;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EventByIdScreen> createState() => _EventByIdScreenState();
+}
+
+class _EventByIdScreenState extends ConsumerState<EventByIdScreen> {
+  var _confirmedFromNotification = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.confirmOnOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _confirmFromNotification());
+  }
+
+  Future<void> _confirmFromNotification() async {
+    if (_confirmedFromNotification || !mounted) return;
+    _confirmedFromNotification = true;
     final l10n = AppLocalizations.of(context);
-    final eventAsync = ref.watch(eventByIdProvider(eventId));
+    final result = await ref
+        .read(eventActionsControllerProvider.notifier)
+        .confirmAttendance(
+          widget.eventId,
+          sessionId: widget.confirmSessionId,
+        );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(attendanceConfirmMessage(l10n, result))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Keeps the confirm request alive while this route is open. The provider
+    // is autoDispose, and a notification tap confirms before the detail
+    // screen — the thing that otherwise watches it — has been built.
+    ref.watch(eventActionsControllerProvider);
+    final eventAsync = ref.watch(eventByIdProvider(widget.eventId));
 
     return eventAsync.when(
       loading: () => const Scaffold(

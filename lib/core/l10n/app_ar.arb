@@ -296,6 +296,18 @@
   "eventScanTitle": "مسح لتسجيل الحضور",
   "eventScanGenericHeading": "امسح رمز QR لأي فعالية لتسجيل الحضور",
   "eventScanToCheckInAction": "مسح لتسجيل الحضور",
+  "attendanceConfirmAction": "تأكيد الحضور",
+  "attendanceConfirmNotificationTitle": "تأكيد الحضور",
+  "attendanceConfirmNotificationBody": "اضغط لتأكيد حضورك في {title}",
+  "@attendanceConfirmNotificationBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceConfirmNotOpen": "يمكن تأكيد الحضور من بداية الفعالية حتى نهايتها.",
+  "attendanceConfirmError": "تعذر تأكيد الحضور.",
   "eventScanSuccess": "حصلت على {points} نقطة!",
   "eventScanErrorExpired": "قمت بالمسح بعد انتهاء الوقت المحدد.",
   "eventScanErrorAlreadyScanned": "لقد قمت بمسح هذه الفعالية بالفعل. لا يمكنك المسح مرة أخرى.",

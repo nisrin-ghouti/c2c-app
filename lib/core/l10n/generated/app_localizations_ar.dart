@@ -912,6 +912,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get eventScanToCheckInAction => 'مسح لتسجيل الحضور';
 
   @override
+  String get attendanceConfirmAction => 'تأكيد الحضور';
+
+  @override
+  String get attendanceConfirmNotificationTitle => 'تأكيد الحضور';
+
+  @override
+  String attendanceConfirmNotificationBody(String title) {
+    return 'اضغط لتأكيد حضورك في $title';
+  }
+
+  @override
+  String get attendanceConfirmNotOpen =>
+      'يمكن تأكيد الحضور من بداية الفعالية حتى نهايتها.';
+
+  @override
+  String get attendanceConfirmError => 'تعذر تأكيد الحضور.';
+
+  @override
   String eventScanSuccess(int points) {
     return 'حصلت على $points نقطة!';
   }

@@ -378,6 +378,20 @@ class EventsRemoteDataSource {
     return Map<String, dynamic>.from(result as Map);
   }
 
+  Future<Map<String, dynamic>> confirmOwnAttendance(
+    String eventId, {
+    String? sessionId,
+  }) async {
+    final result = await _client.rpc(
+      'confirm_own_attendance',
+      params: {
+        '_event_id': eventId,
+        '_session_id': sessionId,
+      },
+    );
+    return Map<String, dynamic>.from(result as Map);
+  }
+
   Future<Map<String, dynamic>> confirmAttendanceByStudentId(
     String eventId,
     String studentId, {

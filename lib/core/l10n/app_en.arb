@@ -379,6 +379,18 @@
   "eventScanTitle": "Scan to Check In",
   "eventScanGenericHeading": "Scan any event's QR code to check in",
   "eventScanToCheckInAction": "Scan to check in",
+  "attendanceConfirmAction": "Confirm attendance",
+  "attendanceConfirmNotificationTitle": "Confirm attendance",
+  "attendanceConfirmNotificationBody": "Tap to confirm you're at {title}",
+  "@attendanceConfirmNotificationBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceConfirmNotOpen": "You can confirm attendance from the start of the event until it ends.",
+  "attendanceConfirmError": "Could not confirm attendance.",
   "eventScanSuccess": "You earned {points} points!",
   "@eventScanSuccess": {
     "placeholders": {

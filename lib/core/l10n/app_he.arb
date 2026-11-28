@@ -296,6 +296,18 @@
   "eventScanTitle": "סריקה לצורך רישום נוכחות",
   "eventScanGenericHeading": "סרוק את קוד ה-QR של כל אירוע כדי לבצע צ'ק-אין",
   "eventScanToCheckInAction": "סריקה לרישום נוכחות",
+  "attendanceConfirmAction": "אישור נוכחות",
+  "attendanceConfirmNotificationTitle": "אישור נוכחות",
+  "attendanceConfirmNotificationBody": "לחצו לאישור הנוכחות ב{title}",
+  "@attendanceConfirmNotificationBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceConfirmNotOpen": "אפשר לאשר נוכחות מתחילת האירוע ועד סופו.",
+  "attendanceConfirmError": "לא ניתן היה לאשר את הנוכחות.",
   "eventScanSuccess": "צברת {points} נקודות!",
   "eventScanErrorExpired": "סרקת לאחר תום הזמן המוקצב.",
   "eventScanErrorAlreadyScanned": "כבר סרקת אירוע זה. לא ניתן לסרוק שוב.",

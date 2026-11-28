@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/inline_banner.dart';
+import '../../../../core/widgets/primary_gradient_button.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
@@ -12,7 +13,10 @@ import '../../../roles/domain/entities/user_role.dart';
 import '../../../roles/presentation/providers/roles_providers.dart';
 import '../../domain/entities/campus_event.dart';
 import '../../domain/entities/event_session.dart';
+import '../../domain/usecases/attendance_window.dart';
 import '../../domain/usecases/event_permissions.dart';
+import '../attendance_confirm_message.dart';
+import '../controllers/event_actions_controller.dart';
 import '../providers/events_providers.dart';
 import '../widgets/session_schedule.dart';
 import 'event_attendance_scan_screen.dart';
@@ -30,6 +34,21 @@ class ProgramDetailScreen extends ConsumerWidget {
   /// Stable for the lifetime of this pushed route.
   final _pointsShowcaseKey = GlobalKey();
 
+  Future<void> _confirmSession(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    EventSession session,
+  ) async {
+    final result = await ref
+        .read(eventActionsControllerProvider.notifier)
+        .confirmAttendance(event.id, sessionId: session.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(attendanceConfirmMessage(l10n, result))),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -42,6 +61,10 @@ class ProgramDetailScreen extends ConsumerWidget {
     final hostAccessIds =
         ref.watch(myHostAccessEventIdsProvider).valueOrNull ?? const <String>{};
     final viewerId = ref.watch(currentAuthSessionProvider).userId ?? '';
+    final acceptedIds = ref.watch(myAcceptedProgramIdsProvider).valueOrNull;
+    final canConfirm =
+        !event.requiresApproval || (acceptedIds?.contains(event.id) ?? false);
+    final busyIds = ref.watch(eventActionsControllerProvider);
     final canManage = EventPermissions.canManage(
       event,
       roles: myRoles,
@@ -176,6 +199,11 @@ class ProgramDetailScreen extends ConsumerWidget {
                     event: event,
                     session: session,
                     canManage: canManage,
+                    canConfirm:
+                        canConfirm &&
+                        attendanceWindowOpen(session.startsAt, session.endsAt),
+                    confirming: busyIds.contains(session.id),
+                    onConfirm: () => _confirmSession(context, ref, l10n, session),
                   ),
                 ),
             ],
@@ -191,11 +219,17 @@ class _SessionRow extends StatelessWidget {
     required this.event,
     required this.session,
     required this.canManage,
+    required this.canConfirm,
+    required this.confirming,
+    required this.onConfirm,
   });
 
   final CampusEvent event;
   final EventSession session;
   final bool canManage;
+  final bool canConfirm;
+  final bool confirming;
+  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +356,14 @@ class _SessionRow extends StatelessWidget {
           ),
           if (!canManage) ...[
             const SizedBox(height: 10),
-            _SessionStatus(event: event, session: session, l10n: l10n),
+            _SessionStatus(
+              event: event,
+              session: session,
+              l10n: l10n,
+              canConfirm: canConfirm,
+              confirming: confirming,
+              onConfirm: onConfirm,
+            ),
           ],
         ],
       ),
@@ -335,11 +376,17 @@ class _SessionStatus extends StatelessWidget {
     required this.event,
     required this.session,
     required this.l10n,
+    required this.canConfirm,
+    required this.confirming,
+    required this.onConfirm,
   });
 
   final CampusEvent event;
   final EventSession session;
   final AppLocalizations l10n;
+  final bool canConfirm;
+  final bool confirming;
+  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +412,14 @@ class _SessionStatus extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (canConfirm) ...[
+              PrimaryGradientButton(
+                label: l10n.attendanceConfirmAction,
+                loading: confirming,
+                onPressed: confirming ? null : onConfirm,
+              ),
+              const SizedBox(height: 8),
+            ],
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(

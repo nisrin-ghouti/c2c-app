@@ -17,8 +17,10 @@ import '../../domain/entities/campus_event.dart';
 import '../../domain/entities/event_action_result.dart';
 import '../../domain/entities/event_cancel_result.dart';
 import '../../domain/entities/event_kind.dart';
+import '../../domain/usecases/attendance_window.dart';
 import '../../domain/usecases/event_capacity.dart';
 import '../../domain/usecases/event_permissions.dart';
+import '../attendance_confirm_message.dart';
 import '../controllers/event_actions_controller.dart';
 import '../providers/events_providers.dart';
 import '../widgets/event_profile_body.dart';
@@ -72,6 +74,20 @@ class EventDetailScreen extends ConsumerWidget {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _confirmAttendance(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final result = await ref
+        .read(eventActionsControllerProvider.notifier)
+        .confirmAttendance(event.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(attendanceConfirmMessage(l10n, result))),
+    );
   }
 
   Future<void> _cancel(
@@ -290,6 +306,8 @@ class EventDetailScreen extends ConsumerWidget {
       hasHostAccessGrant: hostAccessIds.contains(event.id),
     );
 
+    final confirmOpen = attendanceWindowOpen(event.startsAt, event.endsAt);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -449,7 +467,9 @@ class EventDetailScreen extends ConsumerWidget {
               event: event,
               capacity: capacity,
               busy: busy,
+              confirmOpen: confirmOpen,
               onRegister: () => _register(context, ref, l10n),
+              onConfirm: () => _confirmAttendance(context, ref, l10n),
               onScanToCheckIn: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => EventAttendanceScanScreen(event: event),
@@ -608,7 +628,9 @@ class _CtaSection extends StatelessWidget {
     required this.event,
     required this.capacity,
     required this.busy,
+    required this.confirmOpen,
     required this.onRegister,
+    required this.onConfirm,
     required this.onScanToCheckIn,
     required this.onViewSessions,
     required this.awaitingAcceptance,
@@ -619,6 +641,8 @@ class _CtaSection extends StatelessWidget {
   final CampusEvent event;
   final EventCapacity capacity;
   final bool busy;
+  final bool confirmOpen;
+  final VoidCallback onConfirm;
 
   /// True when the viewer has been accepted onto this program — the backend
   /// holds an acceptance row for them. Distinguishes "accepted" from the
@@ -707,7 +731,20 @@ class _CtaSection extends StatelessWidget {
           tone: BannerTone.success,
         );
       case EventRegistrationStatus.registered:
-        return _scanButton();
+        if (!confirmOpen) return _scanButton();
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PrimaryGradientButton(
+              label: l10n.attendanceConfirmAction,
+              loading: busy,
+              onPressed: busy ? null : onConfirm,
+            ),
+            const SizedBox(height: 10),
+            _scanButton(),
+          ],
+        );
       case EventRegistrationStatus.notRegistered:
         if (event.hasEnded) {
           return InlineBanner(
