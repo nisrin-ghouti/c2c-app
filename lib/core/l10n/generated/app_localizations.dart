@@ -1630,6 +1630,24 @@ abstract class AppLocalizations {
   /// **'No matching places. The address you typed is still saved.'**
   String get eventFormLocationNoResults;
 
+  /// No description provided for @eventFormLocationMapAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on the map'**
+  String get eventFormLocationMapAction;
+
+  /// No description provided for @eventFormLocationSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place'**
+  String get eventFormLocationSearchAction;
+
+  /// No description provided for @eventFormLocationMapHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the map to drop the pin. The address is filled from that point.'**
+  String get eventFormLocationMapHelp;
+
   /// No description provided for @eventFormStartLabel.
   ///
   /// In en, this message translates to:
@@ -1719,6 +1737,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose at least one group, or pick a different visibility.'**
   String get eventFormGroupsRequired;
+
+  /// No description provided for @eventFormFacultiesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one faculty or degree, or pick a different visibility.'**
+  String get eventFormFacultiesRequired;
 
   /// No description provided for @eventFormErrorTitleRequired.
   ///
@@ -3039,6 +3063,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location'**
   String get eventProfileLocationLabel;
+
+  /// No description provided for @eventPlaceOpenMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get eventPlaceOpenMaps;
+
+  /// No description provided for @eventPlaceOpenMapsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open Maps'**
+  String get eventPlaceOpenMapsFailed;
 
   /// No description provided for @eventProfileScheduleLabel.
   ///

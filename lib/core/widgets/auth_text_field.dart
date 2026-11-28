@@ -31,6 +31,7 @@ class AuthTextField extends StatefulWidget {
     this.autovalidateMode,
     this.onFieldSubmitted,
     this.onChanged,
+    this.suffixIcon,
     this.autofillHints,
     this.readOnly = false,
     this.onTap,
@@ -51,6 +52,7 @@ class AuthTextField extends StatefulWidget {
   final AutovalidateMode? autovalidateMode;
   final void Function(String)? onFieldSubmitted;
   final ValueChanged<String>? onChanged;
+  final Widget? suffixIcon;
   final Iterable<String>? autofillHints;
 
   /// Blocks typing while keeping the field's look — pair with [onTap] for
@@ -104,7 +106,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                 tooltip: _obscured ? l10n.passwordShow : l10n.passwordHide,
                 onPressed: () => setState(() => _obscured = !_obscured),
               )
-            : null,
+            : widget.suffixIcon,
       ),
     );
   }

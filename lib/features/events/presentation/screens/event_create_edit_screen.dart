@@ -256,6 +256,14 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
       ).showSnackBar(SnackBar(content: Text(l10n.eventFormGroupsRequired)));
       return;
     }
+    if (_visibility == EventVisibility.specificFaculties &&
+        _selectedFaculties.isEmpty &&
+        _selectedDegrees.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.eventFormFacultiesRequired)),
+      );
+      return;
+    }
     if (_startsAt == null || _endsAt == null) {
       ScaffoldMessenger.of(
         context,

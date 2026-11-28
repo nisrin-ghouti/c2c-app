@@ -10,6 +10,7 @@ import '../../domain/entities/campus_event.dart';
 import '../../domain/entities/event_kind.dart';
 import '../../domain/entities/event_session.dart';
 import '../providers/events_providers.dart';
+import 'event_place_snippet.dart';
 import 'session_schedule.dart';
 
 /// The spec-ordered Event Profile, shared by the student detail screen and the
@@ -71,6 +72,10 @@ class EventProfileBody extends ConsumerWidget {
         ? ref.watch(eventSessionsProvider(event.id))
         : null;
     final sessions = sessionsAsync?.valueOrNull ?? const <EventSession>[];
+    final programPlaces = isProgram
+        ? programPlaceSnippets(sessions, languageCode)
+        : const <EventPlaceSnippet>[];
+    final hasEventPin = event.latitude != null && event.longitude != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,12 +164,35 @@ class EventProfileBody extends ConsumerWidget {
             child: Text(description),
           ),
 
-        // 6. Location
-        if (!isProgram && location != null && location.trim().isNotEmpty)
+        // 6. Location — text always, and a map when a pin was saved.
+        if (!isProgram &&
+            ((location != null && location.trim().isNotEmpty) || hasEventPin))
           _Section(
             title: l10n.eventProfileLocationLabel,
             icon: Icons.location_on_outlined,
-            child: Text(location),
+            child: EventPlaceSnippet(
+              label: location,
+              latitude: event.latitude,
+              longitude: event.longitude,
+            ),
+          ),
+        if (programPlaces.isNotEmpty)
+          _Section(
+            title: l10n.eventProfileLocationLabel,
+            icon: Icons.location_on_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final place in programPlaces.indexed) ...[
+                  if (place.$1 > 0)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Divider(height: 1, color: AppColors.border),
+                    ),
+                  place.$2,
+                ],
+              ],
+            ),
           ),
 
         // 7. Schedule — a table of sessions for programs, one range otherwise.

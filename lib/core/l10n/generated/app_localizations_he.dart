@@ -823,6 +823,16 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא נמצאו מקומות תואמים. הכתובת שהוקלדה עדיין נשמרת.';
 
   @override
+  String get eventFormLocationMapAction => 'בחירה על המפה';
+
+  @override
+  String get eventFormLocationSearchAction => 'חיפוש מקום';
+
+  @override
+  String get eventFormLocationMapHelp =>
+      'לחצו על המפה כדי להניח את הסיכה. הכתובת מתמלאת מהנקודה הזו.';
+
+  @override
   String get eventFormStartLabel => 'התחלה';
 
   @override
@@ -868,6 +878,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get eventFormGroupsRequired =>
       'בחרו לפחות קבוצה אחת, או בחרו נראות אחרת.';
+
+  @override
+  String get eventFormFacultiesRequired =>
+      'בחרו לפחות פקולטה או תואר אחד, או בחרו נראות אחרת.';
 
   @override
   String get eventFormErrorTitleRequired => 'הזן/י כותרת';
@@ -1594,6 +1608,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get eventProfileLocationLabel => 'מיקום';
+
+  @override
+  String get eventPlaceOpenMaps => 'פתיחה במפות';
+
+  @override
+  String get eventPlaceOpenMapsFailed => 'לא ניתן לפתוח את המפות';
 
   @override
   String get eventProfileScheduleLabel => 'תאריך ושעה';

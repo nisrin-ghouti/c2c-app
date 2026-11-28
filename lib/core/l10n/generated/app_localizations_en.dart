@@ -841,6 +841,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'No matching places. The address you typed is still saved.';
 
   @override
+  String get eventFormLocationMapAction => 'Choose on the map';
+
+  @override
+  String get eventFormLocationSearchAction => 'Search for a place';
+
+  @override
+  String get eventFormLocationMapHelp =>
+      'Click the map to drop the pin. The address is filled from that point.';
+
+  @override
   String get eventFormStartLabel => 'Starts';
 
   @override
@@ -886,6 +896,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get eventFormGroupsRequired =>
       'Choose at least one group, or pick a different visibility.';
+
+  @override
+  String get eventFormFacultiesRequired =>
+      'Choose at least one faculty or degree, or pick a different visibility.';
 
   @override
   String get eventFormErrorTitleRequired => 'Enter a title';
@@ -1621,6 +1635,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventProfileLocationLabel => 'Location';
+
+  @override
+  String get eventPlaceOpenMaps => 'Open in Maps';
+
+  @override
+  String get eventPlaceOpenMapsFailed => 'Couldn\'t open Maps';
 
   @override
   String get eventProfileScheduleLabel => 'Date & time';

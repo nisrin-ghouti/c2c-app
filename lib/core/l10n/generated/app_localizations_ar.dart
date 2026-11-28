@@ -826,6 +826,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد أماكن مطابقة. سيُحفظ العنوان الذي كتبته.';
 
   @override
+  String get eventFormLocationMapAction => 'اختيار على الخريطة';
+
+  @override
+  String get eventFormLocationSearchAction => 'البحث عن مكان';
+
+  @override
+  String get eventFormLocationMapHelp =>
+      'انقر على الخريطة لوضع الدبوس. يُملأ العنوان من تلك النقطة.';
+
+  @override
   String get eventFormStartLabel => 'البداية';
 
   @override
@@ -871,6 +881,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get eventFormGroupsRequired =>
       'اختر مجموعة واحدة على الأقل، أو اختر ظهورًا مختلفًا.';
+
+  @override
+  String get eventFormFacultiesRequired =>
+      'اختر كلية أو درجة واحدة على الأقل، أو اختر ظهورًا مختلفًا.';
 
   @override
   String get eventFormErrorTitleRequired => 'أدخل عنوانًا';
@@ -1596,6 +1610,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eventProfileLocationLabel => 'الموقع';
+
+  @override
+  String get eventPlaceOpenMaps => 'فتح في الخرائط';
+
+  @override
+  String get eventPlaceOpenMapsFailed => 'تعذر فتح الخرائط';
 
   @override
   String get eventProfileScheduleLabel => 'التاريخ والوقت';

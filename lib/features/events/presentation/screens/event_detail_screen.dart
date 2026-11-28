@@ -21,6 +21,7 @@ import '../../domain/usecases/attendance_window.dart';
 import '../../domain/usecases/event_capacity.dart';
 import '../../domain/usecases/event_permissions.dart';
 import '../attendance_confirm_message.dart';
+import '../attendance_presence.dart';
 import '../controllers/event_actions_controller.dart';
 import '../providers/events_providers.dart';
 import '../widgets/event_profile_body.dart';
@@ -306,7 +307,12 @@ class EventDetailScreen extends ConsumerWidget {
       hasHostAccessGrant: hostAccessIds.contains(event.id),
     );
 
-    final confirmOpen = attendanceWindowOpen(event.startsAt, event.endsAt);
+    final confirmOpen = confirmVisibleAtPlace(
+      ref,
+      windowOpen: attendanceWindowOpen(event.startsAt, event.endsAt),
+      latitude: event.latitude,
+      longitude: event.longitude,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,

@@ -16,6 +16,7 @@ import '../../domain/entities/event_session.dart';
 import '../../domain/usecases/attendance_window.dart';
 import '../../domain/usecases/event_permissions.dart';
 import '../attendance_confirm_message.dart';
+import '../attendance_presence.dart';
 import '../controllers/event_actions_controller.dart';
 import '../providers/events_providers.dart';
 import '../widgets/session_schedule.dart';
@@ -201,7 +202,15 @@ class ProgramDetailScreen extends ConsumerWidget {
                     canManage: canManage,
                     canConfirm:
                         canConfirm &&
-                        attendanceWindowOpen(session.startsAt, session.endsAt),
+                        confirmVisibleAtPlace(
+                          ref,
+                          windowOpen: attendanceWindowOpen(
+                            session.startsAt,
+                            session.endsAt,
+                          ),
+                          latitude: session.latitude,
+                          longitude: session.longitude,
+                        ),
                     confirming: busyIds.contains(session.id),
                     onConfirm: () => _confirmSession(context, ref, l10n, session),
                   ),
