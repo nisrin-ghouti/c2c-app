@@ -15,6 +15,8 @@ class CampusEvent {
     required this.title,
     required this.category,
     required this.location,
+    this.latitude,
+    this.longitude,
     required this.startsAt,
     required this.endsAt,
     required this.points,
@@ -56,6 +58,11 @@ class CampusEvent {
   final String title;
   final String? category;
   final String? location;
+
+  /// Map pin. Null when the event only has a typed address, and the
+  /// attendance alert is not limited by distance.
+  final double? latitude;
+  final double? longitude;
   final DateTime startsAt;
   final DateTime endsAt;
   final int points;
@@ -229,6 +236,8 @@ class CampusEvent {
       title: title,
       category: category,
       location: location,
+      latitude: latitude,
+      longitude: longitude,
       startsAt: startsAt,
       endsAt: endsAt,
       points: points,

@@ -6,12 +6,16 @@ class EventSessionDraft {
     required this.startsAt,
     required this.endsAt,
     this.location,
+    this.latitude,
+    this.longitude,
   });
 
   final String title;
   final DateTime startsAt;
   final DateTime endsAt;
   final String? location;
+  final double? latitude;
+  final double? longitude;
 
   Map<String, dynamic> toJson() => {
     'title': title,
@@ -21,5 +25,7 @@ class EventSessionDraft {
     'starts_at': startsAt.toUtc().toIso8601String(),
     'ends_at': endsAt.toUtc().toIso8601String(),
     'location': location,
+    'latitude': latitude,
+    'longitude': longitude,
   };
 }

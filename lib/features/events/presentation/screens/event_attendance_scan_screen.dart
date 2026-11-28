@@ -84,7 +84,9 @@ class _EventAttendanceScanScreenState
         EventScanStatus.notRegistered => l10n.eventScanErrorNotRegistered,
         EventScanStatus.notAccepted => l10n.eventScanErrorNotAccepted,
         EventScanStatus.invalid ||
-        EventScanStatus.notOpen => l10n.eventScanErrorInvalid,
+        EventScanStatus.notOpen ||
+        EventScanStatus.tooFar ||
+        EventScanStatus.locationUnavailable => l10n.eventScanErrorInvalid,
         EventScanStatus.confirmed => null,
       };
     });

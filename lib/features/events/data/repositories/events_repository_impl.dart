@@ -19,8 +19,15 @@ import '../../domain/entities/event_stats.dart';
 import '../../domain/entities/event_submit_result.dart';
 import '../../domain/entities/event_visibility.dart';
 import '../../domain/repositories/events_repository.dart';
+import '../../domain/usecases/attendance_place.dart';
 import '../../domain/usecases/stitch_registration_status.dart';
 import '../datasources/events_remote_data_source.dart';
+
+double? _coordinate(Object? value) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value);
+  return null;
+}
 
 class EventsRepositoryImpl implements EventsRepository {
   EventsRepositoryImpl(this._remote);
@@ -212,6 +219,8 @@ class EventsRepositoryImpl implements EventsRepository {
         startsAt: DateTime.parse(row['starts_at'] as String).toLocal(),
         endsAt: DateTime.parse(row['ends_at'] as String).toLocal(),
         location: row['location'] as String?,
+        latitude: _coordinate(row['latitude']),
+        longitude: _coordinate(row['longitude']),
         qrEnabled: row['qr_enabled'] as bool? ?? true,
         registrationStatus: status,
         titleEn: row['title_en'] as String?,
@@ -332,6 +341,10 @@ class EventsRepositoryImpl implements EventsRepository {
             continue;
           }
           if (session.hasEnded) continue;
+          final pin = attendancePin(
+            latitude: session.latitude,
+            longitude: session.longitude,
+          );
           prompts.add(
             AttendancePrompt(
               eventId: event.id,
@@ -339,6 +352,8 @@ class EventsRepositoryImpl implements EventsRepository {
               title: session.localizedTitle(languageCode),
               startsAt: session.startsAt,
               endsAt: session.endsAt,
+              latitude: pin?.latitude,
+              longitude: pin?.longitude,
             ),
           );
         }
@@ -349,12 +364,18 @@ class EventsRepositoryImpl implements EventsRepository {
         continue;
       }
       if (event.hasEnded) continue;
+      final pin = attendancePin(
+        latitude: event.latitude,
+        longitude: event.longitude,
+      );
       prompts.add(
         AttendancePrompt(
           eventId: event.id,
           title: event.localizedTitle(languageCode),
           startsAt: event.startsAt,
           endsAt: event.endsAt,
+          latitude: pin?.latitude,
+          longitude: pin?.longitude,
         ),
       );
     }
@@ -397,6 +418,8 @@ class EventsRepositoryImpl implements EventsRepository {
       title: row['title'] as String,
       category: row['category'] as String?,
       location: row['location'] as String?,
+      latitude: _coordinate(row['latitude']),
+      longitude: _coordinate(row['longitude']),
       // .toLocal(): Postgres returns starts_at/ends_at as UTC timestamptz
       // strings — converting here means every screen that reads this field
       // (formatting, comparisons against DateTime.now()) sees the viewer's

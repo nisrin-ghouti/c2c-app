@@ -13,6 +13,8 @@ class EventSession {
     required this.startsAt,
     required this.endsAt,
     this.location,
+    this.latitude,
+    this.longitude,
     this.qrEnabled = true,
     this.registrationStatus = EventRegistrationStatus.notRegistered,
     this.titleEn,
@@ -29,6 +31,8 @@ class EventSession {
   final DateTime startsAt;
   final DateTime endsAt;
   final String? location;
+  final double? latitude;
+  final double? longitude;
   final bool qrEnabled;
   final EventRegistrationStatus registrationStatus;
 
@@ -81,6 +85,8 @@ class EventSession {
       startsAt: startsAt,
       endsAt: endsAt,
       location: location,
+      latitude: latitude,
+      longitude: longitude,
       qrEnabled: qrEnabled,
       registrationStatus: registrationStatus ?? this.registrationStatus,
       titleEn: titleEn,

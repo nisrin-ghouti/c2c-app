@@ -1612,6 +1612,24 @@ abstract class AppLocalizations {
   /// **'Location'**
   String get eventFormLocationLabel;
 
+  /// No description provided for @eventFormLocationSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place'**
+  String get eventFormLocationSearchHint;
+
+  /// No description provided for @eventFormLocationPinHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a place to show the attendance alert only to students near it. A typed address is saved as before, without that limit.'**
+  String get eventFormLocationPinHelp;
+
+  /// No description provided for @eventFormLocationNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching places. The address you typed is still saved.'**
+  String get eventFormLocationNoResults;
+
   /// No description provided for @eventFormStartLabel.
   ///
   /// In en, this message translates to:
@@ -1821,6 +1839,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not confirm attendance.'**
   String get attendanceConfirmError;
+
+  /// No description provided for @attendanceConfirmTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to be at the event to confirm.'**
+  String get attendanceConfirmTooFar;
+
+  /// No description provided for @attendanceConfirmLocationNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access to confirm attendance for this event.'**
+  String get attendanceConfirmLocationNeeded;
 
   /// No description provided for @eventScanSuccess.
   ///

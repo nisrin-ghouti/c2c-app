@@ -27,7 +27,7 @@ class EventsRemoteDataSource {
   String get currentUserId => _client.auth.currentUser!.id;
 
   static const _eventColumns =
-      'id, title, description, category, location, starts_at, ends_at, points, image_url, '
+      'id, title, description, category, location, latitude, longitude, starts_at, ends_at, points, image_url, '
       'created_by, organizer_name, organizer_description, external_link, '
       'event_kind, acceptance_mode, approval_status, rejection_reason, '
       'visibility, qr_enabled, capacity, registration_closed, '
@@ -272,7 +272,7 @@ class EventsRemoteDataSource {
     final rows = await _client
         .from('event_sessions')
         .select(
-          'id, event_id, title, starts_at, ends_at, location, qr_enabled, '
+          'id, event_id, title, starts_at, ends_at, location, latitude, longitude, qr_enabled, '
           'title_en, title_ar, title_he, '
           'location_en, location_ar, location_he',
         )

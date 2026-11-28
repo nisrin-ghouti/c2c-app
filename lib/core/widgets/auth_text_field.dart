@@ -30,6 +30,7 @@ class AuthTextField extends StatefulWidget {
     this.validator,
     this.autovalidateMode,
     this.onFieldSubmitted,
+    this.onChanged,
     this.autofillHints,
     this.readOnly = false,
     this.onTap,
@@ -49,6 +50,7 @@ class AuthTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final AutovalidateMode? autovalidateMode;
   final void Function(String)? onFieldSubmitted;
+  final ValueChanged<String>? onChanged;
   final Iterable<String>? autofillHints;
 
   /// Blocks typing while keeping the field's look — pair with [onTap] for
@@ -83,6 +85,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
       validator: widget.validator,
       autovalidateMode: widget.autovalidateMode,
       onFieldSubmitted: widget.onFieldSubmitted,
+      onChanged: widget.onChanged,
       autofillHints: widget.autofillHints,
       decoration: InputDecoration(
         labelText: widget.label.isEmpty ? null : widget.label,

@@ -830,6 +830,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventFormLocationLabel => 'Location';
 
   @override
+  String get eventFormLocationSearchHint => 'Search for a place';
+
+  @override
+  String get eventFormLocationPinHelp =>
+      'Choose a place to show the attendance alert only to students near it. A typed address is saved as before, without that limit.';
+
+  @override
+  String get eventFormLocationNoResults =>
+      'No matching places. The address you typed is still saved.';
+
+  @override
   String get eventFormStartLabel => 'Starts';
 
   @override
@@ -943,6 +954,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceConfirmError => 'Could not confirm attendance.';
+
+  @override
+  String get attendanceConfirmTooFar =>
+      'You need to be at the event to confirm.';
+
+  @override
+  String get attendanceConfirmLocationNeeded =>
+      'Allow location access to confirm attendance for this event.';
 
   @override
   String eventScanSuccess(int points) {

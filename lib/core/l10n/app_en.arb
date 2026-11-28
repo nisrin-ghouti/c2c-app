@@ -342,6 +342,9 @@
   "eventFormDescriptionLabel": "Description",
   "eventFormCategoryLabel": "Category",
   "eventFormLocationLabel": "Location",
+  "eventFormLocationSearchHint": "Search for a place",
+  "eventFormLocationPinHelp": "Choose a place to show the attendance alert only to students near it. A typed address is saved as before, without that limit.",
+  "eventFormLocationNoResults": "No matching places. The address you typed is still saved.",
   "eventFormStartLabel": "Starts",
   "eventFormEndLabel": "Ends",
   "eventFormPointsLabel": "Points",
@@ -391,6 +394,8 @@
   },
   "attendanceConfirmNotOpen": "You can confirm attendance from the start of the event until it ends.",
   "attendanceConfirmError": "Could not confirm attendance.",
+  "attendanceConfirmTooFar": "You need to be at the event to confirm.",
+  "attendanceConfirmLocationNeeded": "Allow location access to confirm attendance for this event.",
   "eventScanSuccess": "You earned {points} points!",
   "@eventScanSuccess": {
     "placeholders": {

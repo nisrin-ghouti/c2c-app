@@ -812,6 +812,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get eventFormLocationLabel => 'מיקום';
 
   @override
+  String get eventFormLocationSearchHint => 'חפשו מקום';
+
+  @override
+  String get eventFormLocationPinHelp =>
+      'בחרו מקום כדי שהתראת הנוכחות תופיע רק לסטודנטים שנמצאים בקרבתו. כתובת שהוקלדה נשמרת כרגיל, בלי ההגבלה הזו.';
+
+  @override
+  String get eventFormLocationNoResults =>
+      'לא נמצאו מקומות תואמים. הכתובת שהוקלדה עדיין נשמרת.';
+
+  @override
   String get eventFormStartLabel => 'התחלה';
 
   @override
@@ -926,6 +937,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attendanceConfirmError => 'לא ניתן היה לאשר את הנוכחות.';
+
+  @override
+  String get attendanceConfirmTooFar =>
+      'כדי לאשר נוכחות צריך להיות במקום האירוע.';
+
+  @override
+  String get attendanceConfirmLocationNeeded =>
+      'אשרו גישה למיקום כדי לאשר נוכחות באירוע הזה.';
 
   @override
   String eventScanSuccess(int points) {

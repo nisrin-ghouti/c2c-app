@@ -13,6 +13,12 @@ enum EventScanStatus {
   /// The self-confirm window is closed: the event or session has not started,
   /// or it has already ended.
   notOpen,
+
+  /// The event has a map pin and the student is farther than the radius.
+  tooFar,
+
+  /// The event has a map pin and the phone could not read a location.
+  locationUnavailable,
   invalid,
 }
 

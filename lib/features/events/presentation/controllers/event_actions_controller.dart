@@ -9,6 +9,8 @@ import '../../../home/presentation/controllers/home_controller.dart';
 import '../../domain/entities/event_action_result.dart';
 import '../../domain/entities/event_cancel_result.dart';
 import '../../domain/entities/event_scan_result.dart';
+import '../../domain/usecases/attendance_place.dart';
+import '../attendance_position.dart';
 import '../attendance_prompts.dart';
 import '../providers/events_providers.dart';
 
@@ -90,6 +92,8 @@ class EventActionsController extends StateNotifier<Set<String>> {
     final key = sessionId ?? eventId;
     state = {...state, key};
     try {
+      final blocked = await _outsidePinnedPlace(eventId, sessionId);
+      if (blocked != null) return blocked;
       final result = await _ref.read(confirmOwnAttendanceProvider)(
         eventId,
         sessionId: sessionId,
@@ -103,6 +107,47 @@ class EventActionsController extends StateNotifier<Set<String>> {
     } finally {
       state = {...state}..remove(key);
     }
+  }
+
+  /// Null when the event has no pin, or the student is within range.
+  /// A typed address with no pin is always allowed.
+  Future<EventScanResult?> _outsidePinnedPlace(
+    String eventId,
+    String? sessionId,
+  ) async {
+    final events = _ref.read(eventsRepositoryProvider);
+    double? latitude;
+    double? longitude;
+    if (sessionId != null) {
+      final sessions = await events.getEventSessions(eventId);
+      for (final session in sessions) {
+        if (session.id != sessionId) continue;
+        latitude = session.latitude;
+        longitude = session.longitude;
+        break;
+      }
+    } else {
+      final event = await events.getEventById(eventId);
+      latitude = event?.latitude;
+      longitude = event?.longitude;
+    }
+    if (!hasAttendancePin(latitude, longitude)) return null;
+
+    final here = await readAttendancePosition();
+    if (here == null) {
+      return const EventScanResult(
+        status: EventScanStatus.locationUnavailable,
+      );
+    }
+    if (!attendanceWithinRadius(
+      latitude: here.latitude,
+      longitude: here.longitude,
+      pinLatitude: latitude!,
+      pinLongitude: longitude!,
+    )) {
+      return const EventScanResult(status: EventScanStatus.tooFar);
+    }
+    return null;
   }
 
   Future<bool> delete(String eventId) async {

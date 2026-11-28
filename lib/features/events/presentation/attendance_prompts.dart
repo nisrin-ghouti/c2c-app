@@ -5,12 +5,18 @@ import 'package:flutter/widgets.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/push/push_service.dart';
 import '../domain/repositories/events_repository.dart';
+import '../domain/usecases/attendance_place.dart';
 import '../domain/usecases/attendance_window.dart';
+import 'attendance_position.dart';
 
 /// Replaces the phone's confirm-attendance alerts with the student's current
 /// registrations. No server job. An event that has not started yet is
 /// scheduled for its start. An event already underway is shown immediately,
 /// so opening the app during the event still raises the alert.
+///
+/// An event with a map pin is different: the alert is shown only while the
+/// app is open during the event and the student is within 100 meters.
+/// A typed address with no pin is unchanged.
 ///
 /// Failures leave whatever was already scheduled. Signing out clears them.
 Future<void> syncAttendancePrompts({
@@ -29,11 +35,39 @@ Future<void> syncAttendancePrompts({
     final l10n = lookupAppLocalizations(Locale(languageCode));
     final now = DateTime.now();
     final notifications = <ScheduledAttendanceNotification>[];
+    // A pin can only be checked while the app is open. Read the location
+    // once, and only when an event that has a pin is already underway.
+    final needsFix = prompts.any(
+      (prompt) =>
+          prompt.hasPin && attendanceWindowOpen(prompt.startsAt, prompt.endsAt),
+    );
+    final here = needsFix ? await readAttendancePosition() : null;
 
     for (final prompt in prompts) {
       final underway = attendanceWindowOpen(prompt.startsAt, prompt.endsAt);
       final upcoming = prompt.startsAt.isAfter(now);
       if (!underway && !upcoming) continue;
+      // A saved pin is not scheduled ahead: at the start time the phone
+      // cannot read a location without a background job. The alert appears
+      // when the app is opened during the event and the student is nearby.
+      // No pin keeps the previous behaviour, including a typed address.
+      if (prompt.hasPin) {
+        if (!underway) continue;
+        final fix = here;
+        final pinLatitude = prompt.latitude;
+        final pinLongitude = prompt.longitude;
+        if (fix == null ||
+            pinLatitude == null ||
+            pinLongitude == null ||
+            !attendanceWithinRadius(
+              latitude: fix.latitude,
+              longitude: fix.longitude,
+              pinLatitude: pinLatitude,
+              pinLongitude: pinLongitude,
+            )) {
+          continue;
+        }
+      }
       final sessionId = prompt.sessionId;
       notifications.add(
         ScheduledAttendanceNotification(

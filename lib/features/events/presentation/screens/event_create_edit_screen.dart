@@ -22,6 +22,7 @@ import '../../domain/entities/event_session_draft.dart';
 import '../../domain/entities/event_visibility.dart';
 import '../../domain/entities/event_visibility_target.dart';
 import '../controllers/event_form_controller.dart';
+import '../widgets/place_location_field.dart';
 import '../providers/events_providers.dart';
 
 final _eventCategoryOptionsProvider =
@@ -42,14 +43,22 @@ final _facultyOptionsProvider =
 /// holder (not a widget), kept in a `List` on the screen's State so rows
 /// can be added/removed freely.
 class _SessionFormRow {
-  _SessionFormRow({String? title, this.startsAt, this.endsAt, String? location})
-    : titleController = TextEditingController(text: title ?? ''),
-      locationController = TextEditingController(text: location ?? '');
+  _SessionFormRow({
+    String? title,
+    this.startsAt,
+    this.endsAt,
+    String? location,
+    this.latitude,
+    this.longitude,
+  }) : titleController = TextEditingController(text: title ?? ''),
+       locationController = TextEditingController(text: location ?? '');
 
   final TextEditingController titleController;
   final TextEditingController locationController;
   DateTime? startsAt;
   DateTime? endsAt;
+  double? latitude;
+  double? longitude;
 
   void dispose() {
     titleController.dispose();
@@ -82,6 +91,8 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
 
   DateTime? _startsAt;
   DateTime? _endsAt;
+  double? _latitude;
+  double? _longitude;
   String? _category;
   late final TextEditingController _organizerDescriptionController;
   late final TextEditingController _externalLinkController;
@@ -117,6 +128,8 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
     );
     _startsAt = event?.startsAt;
     _endsAt = event?.endsAt;
+    _latitude = event?.latitude;
+    _longitude = event?.longitude;
     _category = event?.category;
     _organizerDescriptionController = TextEditingController(
       text: event?.organizerDescription ?? '',
@@ -173,6 +186,8 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
                 startsAt: s.startsAt,
                 endsAt: s.endsAt,
                 location: s.location,
+                latitude: s.latitude,
+                longitude: s.longitude,
               ),
             ),
           );
@@ -287,6 +302,8 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
               location: row.locationController.text.trim().isEmpty
                   ? null
                   : row.locationController.text.trim(),
+              latitude: row.latitude,
+              longitude: row.longitude,
             ),
           )
           .toList();
@@ -316,6 +333,8 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
       location: _locationController.text.trim().isEmpty
           ? null
           : _locationController.text.trim(),
+      latitude: _latitude,
+      longitude: _longitude,
       startsAt: _startsAt!,
       endsAt: _endsAt!,
       points: int.tryParse(_pointsController.text.trim()) ?? 20,
@@ -518,9 +537,20 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
                 },
               ),
               const SizedBox(height: 12),
-              AuthTextField(
+              PlaceLocationField(
                 controller: _locationController,
                 label: l10n.eventFormLocationLabel,
+                hint: l10n.eventFormLocationSearchHint,
+                help: l10n.eventFormLocationPinHelp,
+                emptyMessage: l10n.eventFormLocationNoResults,
+                latitude: _latitude,
+                longitude: _longitude,
+                onPinChanged: (latitude, longitude) {
+                  setState(() {
+                    _latitude = latitude;
+                    _longitude = longitude;
+                  });
+                },
               ),
               const SizedBox(height: 12),
               Row(
@@ -797,9 +827,21 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          AuthTextField(
+          PlaceLocationField(
+            key: ObjectKey(row),
             controller: row.locationController,
             label: l10n.eventFormLocationLabel,
+            hint: l10n.eventFormLocationSearchHint,
+            help: l10n.eventFormLocationPinHelp,
+            emptyMessage: l10n.eventFormLocationNoResults,
+            latitude: row.latitude,
+            longitude: row.longitude,
+            onPinChanged: (latitude, longitude) {
+              setState(() {
+                row.latitude = latitude;
+                row.longitude = longitude;
+              });
+            },
           ),
         ],
       ),

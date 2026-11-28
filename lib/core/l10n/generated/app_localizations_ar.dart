@@ -815,6 +815,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get eventFormLocationLabel => 'الموقع';
 
   @override
+  String get eventFormLocationSearchHint => 'ابحث عن مكان';
+
+  @override
+  String get eventFormLocationPinHelp =>
+      'اختر مكانًا ليظهر تنبيه الحضور فقط للطلاب القريبين منه. العنوان المكتوب يُحفظ كما هو، دون هذا التحديد.';
+
+  @override
+  String get eventFormLocationNoResults =>
+      'لا توجد أماكن مطابقة. سيُحفظ العنوان الذي كتبته.';
+
+  @override
   String get eventFormStartLabel => 'البداية';
 
   @override
@@ -928,6 +939,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attendanceConfirmError => 'تعذر تأكيد الحضور.';
+
+  @override
+  String get attendanceConfirmTooFar =>
+      'يجب أن تكون في موقع الفعالية لتأكيد الحضور.';
+
+  @override
+  String get attendanceConfirmLocationNeeded =>
+      'اسمح بالوصول إلى الموقع لتأكيد الحضور في هذه الفعالية.';
 
   @override
   String eventScanSuccess(int points) {

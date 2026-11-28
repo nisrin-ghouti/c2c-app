@@ -9,6 +9,8 @@ String attendanceConfirmMessage(AppLocalizations l10n, EventScanResult result) {
     EventScanStatus.notRegistered => l10n.eventScanErrorNotRegistered,
     EventScanStatus.notAccepted => l10n.eventScanErrorNotAccepted,
     EventScanStatus.notOpen => l10n.attendanceConfirmNotOpen,
+    EventScanStatus.tooFar => l10n.attendanceConfirmTooFar,
+    EventScanStatus.locationUnavailable => l10n.attendanceConfirmLocationNeeded,
     _ => l10n.attendanceConfirmError,
   };
 }
