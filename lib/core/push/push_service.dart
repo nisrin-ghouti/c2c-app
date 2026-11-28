@@ -32,6 +32,16 @@ const _androidChannel = AndroidNotificationChannel(
   importance: Importance.high,
 );
 
+/// Separate from the general channel so an attendance alert can pop while
+/// the app is open. Android will not raise the importance of a channel that
+/// already exists.
+const _attendanceChannel = AndroidNotificationChannel(
+  'c2c_attendance',
+  'Attendance',
+  description: 'Confirm attendance for an event that is underway',
+  importance: Importance.max,
+);
+
 /// Background/terminated-isolate message handler. Must be a top-level function
 /// annotated `vm:entry-point` so it survives tree-shaking and can run in its
 /// own isolate.
@@ -132,7 +142,8 @@ Future<void> notificationBackgroundHandler(
   }
 }
 
-/// A confirm-attendance alert the phone shows at an event or session start.
+/// A confirm-attendance alert. [showNow] posts it immediately because the
+/// event is already underway. Otherwise it is scheduled for [when].
 class ScheduledAttendanceNotification {
   const ScheduledAttendanceNotification({
     required this.id,
@@ -140,6 +151,7 @@ class ScheduledAttendanceNotification {
     required this.body,
     required this.when,
     required this.payload,
+    this.showNow = false,
   });
 
   final int id;
@@ -147,6 +159,7 @@ class ScheduledAttendanceNotification {
   final String body;
   final DateTime when;
   final String payload;
+  final bool showNow;
 }
 
 /// Owns the device-side push lifecycle: permission, the FCM token (registered
@@ -169,6 +182,10 @@ class PushService {
   String? _lastToken;
   String? _handledLocalPayload;
   bool _zonesReady = false;
+
+  /// Ids of confirm alerts posted because the event was already underway.
+  /// Cleared when that event is no longer in progress or the student signs out.
+  final Set<int> _shownAttendanceIds = {};
 
   /// One-time setup: permission, local-notification plugin + channel, and the
   /// foreground / tap listeners. Also registers the token if a session is
@@ -213,6 +230,11 @@ class PushService {
           AndroidFlutterLocalNotificationsPlugin
         >()
         ?.createNotificationChannel(_androidChannel);
+    await _local
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(_attendanceChannel);
 
     // Foreground messages aren't shown by the OS — display them ourselves.
     FirebaseMessaging.onMessage.listen(_showForeground);
@@ -245,28 +267,30 @@ class PushService {
     }
   }
 
-  /// Drops previously scheduled confirm-attendance alerts and schedules
-  /// [prompts]. Times already in the past are the caller's to filter out.
+  /// Drops previously scheduled confirm-attendance alerts and applies [prompts].
+  /// A prompt with [ScheduledAttendanceNotification.showNow] is posted at once.
   Future<void> replaceAttendancePrompts(
     List<ScheduledAttendanceNotification> prompts,
   ) async {
     await init();
     await clearAttendancePrompts();
     if (prompts.isEmpty) return;
-    await _ensureLocalZone();
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        _androidChannel.id,
-        _androidChannel.name,
-        channelDescription: _androidChannel.description,
-        importance: Importance.high,
-        priority: Priority.high,
-        icon: '@mipmap/ic_launcher',
-      ),
-      iOS: DarwinNotificationDetails(),
-    );
+    final details = _attendanceNotificationDetails();
+    final showing = <int>{};
     for (final prompt in prompts) {
       try {
+        if (prompt.showNow) {
+          showing.add(prompt.id);
+          await _local.show(
+            id: prompt.id,
+            title: prompt.title,
+            body: prompt.body,
+            notificationDetails: details,
+            payload: prompt.payload,
+          );
+          continue;
+        }
+        await _ensureLocalZone();
         await _local.zonedSchedule(
           id: prompt.id,
           title: prompt.title,
@@ -280,11 +304,32 @@ class PushService {
         debugPrint('PushService: could not schedule attendance prompt: $e');
       }
     }
+    _shownAttendanceIds
+      ..clear()
+      ..addAll(showing);
+  }
+
+  NotificationDetails _attendanceNotificationDetails() {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _attendanceChannel.id,
+        _attendanceChannel.name,
+        channelDescription: _attendanceChannel.description,
+        importance: Importance.max,
+        priority: Priority.max,
+        icon: '@mipmap/ic_launcher',
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
   }
 
   /// Cancels confirm-attendance alerts without touching chat or FCM notices.
   Future<void> clearAttendancePrompts() async {
     await init();
+    for (final id in _shownAttendanceIds) {
+      await _local.cancel(id: id);
+    }
+    _shownAttendanceIds.clear();
     final pending = await _local.pendingNotificationRequests();
     for (final request in pending) {
       final payload = request.payload;
