@@ -362,6 +362,16 @@ class _RegistrationButton extends StatelessWidget {
       !event.hasStarted &&
       event.sessionAttendance?.hasAny != true;
 
+  Widget _registeredStatus() {
+    return _StatusBar(
+      label: awaitingApproval
+          ? l10n.eventPendingApprovalLabel
+          : l10n.eventRegisteredLabel,
+      color: awaitingApproval ? AppColors.pink : AppColors.success,
+      icon: awaitingApproval ? Icons.hourglass_top : Icons.check_circle,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     switch (status) {
@@ -372,30 +382,27 @@ class _RegistrationButton extends StatelessWidget {
           icon: Icons.check_circle,
         );
       case EventRegistrationStatus.registered:
+        // Check-in is the arrival step. It stays quiet until the student is
+        // actually in — a pending request has no scan, matching the event
+        // screen, which shows the waiting state instead.
+        final checkIn = awaitingApproval ? null : onCheckIn;
+        final showStatus = checkIn != null || awaitingApproval || !_canCancel;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (onCheckIn != null)
-              _ActionButton(
+            if (showStatus) _registeredStatus(),
+            if (checkIn != null) ...[
+              const SizedBox(height: 8),
+              _ScanToCheckInButton(
                 label: l10n.eventScanToCheckInAction,
-                filled: true,
-                onPressed: onCheckIn,
+                onPressed: checkIn,
               ),
+            ],
             if (_canCancel) ...[
-              if (onCheckIn != null) const SizedBox(height: 8),
+              if (showStatus || checkIn != null) const SizedBox(height: 8),
               _CancelRegistrationButton(onPressed: onCancel),
             ],
-            if (onCheckIn == null && !_canCancel)
-              _StatusBar(
-                label: awaitingApproval
-                    ? l10n.eventPendingApprovalLabel
-                    : l10n.eventRegisteredLabel,
-                color: awaitingApproval ? AppColors.pink : AppColors.success,
-                icon: awaitingApproval
-                    ? Icons.hourglass_top
-                    : Icons.check_circle,
-              ),
           ],
         );
       case EventRegistrationStatus.notRegistered:
@@ -489,6 +496,41 @@ class _ActionButton extends StatelessWidget {
               ),
               child: Text(label),
             ),
+    );
+  }
+}
+
+/// Arrival action. Outlined, with a scanner icon, so it does not compete
+/// with the filled Register button on cards the student has not joined.
+class _ScanToCheckInButton extends StatelessWidget {
+  const _ScanToCheckInButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 44,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primaryStrong,
+          side: BorderSide(
+            color: AppColors.primaryStrong.withValues(alpha: 0.45),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        icon: const Icon(Icons.qr_code_scanner, size: 18),
+        label: Text(label),
+      ),
     );
   }
 }
