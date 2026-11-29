@@ -10,6 +10,7 @@ import '../../../home/presentation/controllers/home_controller.dart';
 import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
 import '../../../onboarding/presentation/widgets/contextual_showcase.dart';
+import '../../../announcements/presentation/screens/announcement_detail_screen.dart';
 import '../../../surveys/presentation/screens/survey_take_screen.dart';
 import '../../domain/entities/app_notification.dart';
 import '../providers/notifications_providers.dart';
@@ -68,6 +69,15 @@ void _openNotificationTarget(
       if (surveyId == null) return;
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => SurveyTakeScreen(surveyId: surveyId)),
+      );
+    case AppNotificationType.announcementPublished:
+      final announcementId = notification.data['announcement_id'] as String?;
+      if (announcementId == null || announcementId.isEmpty) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) =>
+              AnnouncementDetailScreen(announcementId: announcementId),
+        ),
       );
     case AppNotificationType.pointsEarned:
     case AppNotificationType.eventPendingApproval:

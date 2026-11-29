@@ -42,6 +42,9 @@ abstract final class AppRoutes {
   static const groupMeetingJoinBase = '/group-meetings/join';
 
   static const surveys = '/surveys';
+  static const announcements = '/announcements';
+  static const announcementDetailPattern = '/announcements/:announcementId';
+  static String announcementDetail(String id) => '/announcements/$id';
 
   // Bottom-nav shell branches.
   static const home = '/';

@@ -1,0 +1,53 @@
+import '../../domain/entities/announcement.dart';
+import '../../domain/repositories/announcements_repository.dart';
+import '../datasources/announcements_remote_data_source.dart';
+
+class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
+  AnnouncementsRepositoryImpl(this._remote);
+
+  final AnnouncementsRemoteDataSource _remote;
+
+  @override
+  Future<List<AnnouncementSummary>> listAnnouncements() async {
+    final rows = await _remote.listAnnouncements();
+    return rows.map(_summaryFromRow).toList();
+  }
+
+  @override
+  Future<AnnouncementDetail?> getAnnouncement(String id) async {
+    final row = await _remote.getAnnouncement(id);
+    if (row == null) return null;
+    return _detailFromRow(row);
+  }
+
+  AnnouncementSummary _summaryFromRow(Map<String, dynamic> row) {
+    return AnnouncementSummary(
+      id: row['id'] as String,
+      title: row['title'] as String? ?? '',
+      publishedAt: DateTime.parse(row['published_at'] as String),
+    );
+  }
+
+  AnnouncementDetail _detailFromRow(Map<String, dynamic> row) {
+    final mediaRows = List<Map<String, dynamic>>.from(
+      (row['announcement_media'] as List?) ?? const [],
+    );
+    final media = mediaRows.map(_mediaFromRow).toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return AnnouncementDetail(
+      id: row['id'] as String,
+      title: row['title'] as String? ?? '',
+      body: row['body'] as String? ?? '',
+      publishedAt: DateTime.parse(row['published_at'] as String),
+      media: media,
+    );
+  }
+
+  AnnouncementMedia _mediaFromRow(Map<String, dynamic> row) {
+    return AnnouncementMedia(
+      mediaType: row['media_type'] as String? ?? 'image',
+      url: row['url'] as String? ?? '',
+      sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+    );
+  }
+}

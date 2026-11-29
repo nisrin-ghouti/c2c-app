@@ -202,7 +202,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SliverToBoxAdapter(
                     child: SizedBox(height: _statCardOverhang + 8),
                   ),
-                  SliverToBoxAdapter(child: _SurveysSection(l10n: l10n)),
+                  SliverToBoxAdapter(child: _HomeShortcutRow(l10n: l10n)),
                   SliverToBoxAdapter(
                     child: TourShowcase(
                       showcaseKey: HomeCoachMarkKeys.homeEvents,
@@ -463,11 +463,11 @@ class _CampusEventsSection extends ConsumerWidget {
   }
 }
 
-/// Home's survey call-to-action — a single tappable banner, always visible
-/// as a shortcut into the full Surveys screen, regardless of whether
-/// anything's currently pending.
-class _SurveysSection extends StatelessWidget {
-  const _SurveysSection({required this.l10n});
+/// The two home shortcuts, side by side. Children are in logical order:
+/// the poll stays at the start, and announcements follows it. In RTL that
+/// puts announcements on the visual left of the poll.
+class _HomeShortcutRow extends StatelessWidget {
+  const _HomeShortcutRow({required this.l10n});
 
   final AppLocalizations l10n;
 
@@ -475,43 +475,122 @@ class _SurveysSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: TourShowcase(
-        showcaseKey: HomeCoachMarkKeys.surveysBanner,
-        title: l10n.tourSurveysTitle,
-        description: l10n.tourSurveysDescription,
-        child: GestureDetector(
-          onTap: () => context.push(AppRoutes.surveys),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.mint.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                ClipOval(
-                  child: Image.asset(
-                    'assets/logo/surveyicon.jpeg',
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    l10n.homeSurveysBannerCta,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
-                      color: AppColors.foreground,
-                    ),
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.foreground),
-              ],
-            ),
+      child: SizedBox(
+        height: 88,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _SurveysBanner(l10n: l10n)),
+            const SizedBox(width: 10),
+            Expanded(child: _AnnouncementsBanner(l10n: l10n)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SurveysBanner extends StatelessWidget {
+  const _SurveysBanner({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return TourShowcase(
+      showcaseKey: HomeCoachMarkKeys.surveysBanner,
+      title: l10n.tourSurveysTitle,
+      description: l10n.tourSurveysDescription,
+      child: _ShortcutStrip(
+        background: AppColors.mint.withValues(alpha: 0.4),
+        onTap: () => context.push(AppRoutes.surveys),
+        leading: ClipOval(
+          child: Image.asset(
+            'assets/logo/surveyicon.jpeg',
+            width: 36,
+            height: 36,
+            fit: BoxFit.cover,
           ),
+        ),
+        label: l10n.homeSurveysBannerCta,
+      ),
+    );
+  }
+}
+
+class _AnnouncementsBanner extends StatelessWidget {
+  const _AnnouncementsBanner({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ShortcutStrip(
+      background: AppColors.primary.withValues(alpha: 0.4),
+      onTap: () => context.push(AppRoutes.announcements),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.campaign_outlined,
+          size: 20,
+          color: AppColors.foreground,
+        ),
+      ),
+      label: l10n.homeAnnouncementsBanner,
+    );
+  }
+}
+
+class _ShortcutStrip extends StatelessWidget {
+  const _ShortcutStrip({
+    required this.background,
+    required this.onTap,
+    required this.leading,
+    required this.label,
+  });
+
+  final Color background;
+  final VoidCallback onTap;
+  final Widget leading;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            leading,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                  height: 1.25,
+                  color: AppColors.foreground,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.foreground),
+          ],
         ),
       ),
     );

@@ -5073,6 +5073,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Awaiting approval'**
   String get eventPendingApprovalLabel;
+
+  /// No description provided for @homeAnnouncementsBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements from C2C 📣'**
+  String get homeAnnouncementsBanner;
+
+  /// No description provided for @announcementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements from C2C'**
+  String get announcementsTitle;
+
+  /// No description provided for @announcementsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements yet.'**
+  String get announcementsEmpty;
+
+  /// No description provided for @announcementsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load announcements.'**
+  String get announcementsLoadError;
+
+  /// No description provided for @announcementsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This announcement is no longer available.'**
+  String get announcementsNotFound;
+
+  /// No description provided for @announcementsVideoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play this video.'**
+  String get announcementsVideoError;
+
+  /// No description provided for @notificationAnnouncementPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'New announcement: {title}'**
+  String notificationAnnouncementPublished(String title);
+
+  /// No description provided for @notificationAnnouncementPublishedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'A new announcement from C2C'**
+  String get notificationAnnouncementPublishedGeneric;
 }
 
 class _AppLocalizationsDelegate

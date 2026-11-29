@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:showcaseview/showcaseview.dart';
 
+import '../../features/announcements/presentation/providers/announcements_providers.dart';
 import '../../features/benefits/presentation/providers/benefits_providers.dart';
 import '../../features/events/presentation/providers/events_providers.dart';
 import '../../features/onboarding/presentation/controllers/guided_matching_tour_controller.dart';
@@ -35,6 +36,7 @@ class AppShell extends ConsumerWidget {
     // mounted all session, so its autoDispose catalog never disposed and an
     // admin's edit was invisible until the app was killed.
     ref.watch(benefitsLiveRefreshProvider);
+    ref.watch(announcementsLiveRefreshProvider);
     // Being accepted onto a program is a write to a table no event-row change
     // accompanies, so it needs its own subscription to reach the open screen.
     ref.watch(programAcceptanceLiveRefreshProvider);

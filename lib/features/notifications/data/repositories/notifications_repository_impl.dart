@@ -33,6 +33,7 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
           'group_meeting_pending' => AppNotificationType.groupMeetingPending,
           'benefit_redeemed' => AppNotificationType.benefitRedeemed,
           'survey_published' => AppNotificationType.surveyPublished,
+          'announcement_published' => AppNotificationType.announcementPublished,
           'event_reminder_tomorrow' =>
             AppNotificationType.eventReminderTomorrow,
           'event_reminder_today' => AppNotificationType.eventReminderToday,

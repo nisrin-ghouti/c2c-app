@@ -2748,4 +2748,30 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get eventPendingApprovalLabel => 'ממתין לאישור';
+
+  @override
+  String get homeAnnouncementsBanner => 'הודעות מ־C2C 📣';
+
+  @override
+  String get announcementsTitle => 'הודעות מ־C2C';
+
+  @override
+  String get announcementsEmpty => 'אין עדיין הודעות.';
+
+  @override
+  String get announcementsLoadError => 'לא ניתן לטעון את ההודעות.';
+
+  @override
+  String get announcementsNotFound => 'ההודעה הזו אינה זמינה יותר.';
+
+  @override
+  String get announcementsVideoError => 'לא ניתן להפעיל את הסרטון.';
+
+  @override
+  String notificationAnnouncementPublished(String title) {
+    return 'הודעה חדשה: $title';
+  }
+
+  @override
+  String get notificationAnnouncementPublishedGeneric => 'הודעה חדשה מ־C2C';
 }

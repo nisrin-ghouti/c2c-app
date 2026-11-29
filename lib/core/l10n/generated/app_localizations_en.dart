@@ -2789,4 +2789,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventPendingApprovalLabel => 'Awaiting approval';
+
+  @override
+  String get homeAnnouncementsBanner => 'Announcements from C2C 📣';
+
+  @override
+  String get announcementsTitle => 'Announcements from C2C';
+
+  @override
+  String get announcementsEmpty => 'No announcements yet.';
+
+  @override
+  String get announcementsLoadError => 'Couldn\'t load announcements.';
+
+  @override
+  String get announcementsNotFound =>
+      'This announcement is no longer available.';
+
+  @override
+  String get announcementsVideoError => 'Couldn\'t play this video.';
+
+  @override
+  String notificationAnnouncementPublished(String title) {
+    return 'New announcement: $title';
+  }
+
+  @override
+  String get notificationAnnouncementPublishedGeneric =>
+      'A new announcement from C2C';
 }

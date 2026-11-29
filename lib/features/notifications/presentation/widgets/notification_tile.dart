@@ -50,6 +50,7 @@ class NotificationTile extends StatelessWidget {
     AppNotificationType.groupMeetingPending => Icons.groups_outlined,
     AppNotificationType.benefitRedeemed => Icons.celebration_outlined,
     AppNotificationType.surveyPublished => Icons.assignment_outlined,
+    AppNotificationType.announcementPublished => Icons.campaign_outlined,
     AppNotificationType.eventReminderTomorrow ||
     AppNotificationType.eventReminderToday => Icons.alarm_outlined,
     AppNotificationType.unknown => Icons.notifications_outlined,
@@ -137,6 +138,11 @@ class NotificationTile extends StatelessWidget {
         return title.isEmpty
             ? l10n.notificationSurveyPublishedGeneric
             : l10n.notificationSurveyPublished(title);
+      case AppNotificationType.announcementPublished:
+        final title = localized('title');
+        return title.isEmpty
+            ? l10n.notificationAnnouncementPublishedGeneric
+            : l10n.notificationAnnouncementPublished(title);
       case AppNotificationType.eventReminderTomorrow:
         final title = localized('title');
         return title.isEmpty

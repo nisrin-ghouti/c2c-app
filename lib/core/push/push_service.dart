@@ -193,7 +193,6 @@ class PushService {
   Future<void> init() => _ready ??= _init();
 
   Future<void> _init() async {
-
     final settings = await FirebaseMessaging.instance.requestPermission();
     if (settings.authorizationStatus == AuthorizationStatus.denied) {
       debugPrint(
@@ -511,6 +510,13 @@ class PushService {
         _router.push(AppRoutes.benefits);
       case 'survey_published':
         _router.push(AppRoutes.surveys);
+      case 'announcement_published':
+        final announcementId = data['announcement_id'] as String?;
+        _router.push(
+          announcementId == null || announcementId.isEmpty
+              ? AppRoutes.announcements
+              : AppRoutes.announcementDetail(announcementId),
+        );
       // Reminders are about one specific event, and the payload carries its
       // id, so these are the one case that can open the record itself rather
       // than a list. Falls back to the events list if the id is missing.

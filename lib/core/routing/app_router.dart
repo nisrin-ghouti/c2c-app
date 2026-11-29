@@ -21,6 +21,8 @@ import '../../features/onboarding/presentation/screens/language_selection_screen
 import '../../features/points/presentation/screens/scanning_screen.dart';
 import '../../features/profile/presentation/screens/my_profile_screen.dart';
 import '../../features/roles/presentation/providers/roles_providers.dart';
+import '../../features/announcements/presentation/screens/announcement_detail_screen.dart';
+import '../../features/announcements/presentation/screens/announcements_list_screen.dart';
 import '../../features/surveys/presentation/screens/surveys_list_screen.dart';
 import '../localization/locale_controller.dart';
 import 'app_routes.dart';
@@ -170,6 +172,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.surveys,
         builder: (_, _) => const SurveysListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.announcements,
+        builder: (_, _) => const AnnouncementsListScreen(),
+        routes: [
+          GoRoute(
+            path: ':announcementId',
+            builder: (_, state) => AnnouncementDetailScreen(
+              announcementId: state.pathParameters['announcementId']!,
+            ),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

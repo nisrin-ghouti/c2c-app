@@ -876,5 +876,20 @@
   "programAcceptedStatus": "התקבלת בהצלחה",
   "profileFullNameWarning": "שימו לב: יש למלא את השם המלא שלכם. זהו השם שיופיע למנהלי האירועים, לכן אין להשתמש בכינויים אלא בשם המלא שלכם.",
   "registerPendingApproval": "בקשתך להירשם נשלחה וממתינה לאישור.",
-  "eventPendingApprovalLabel": "ממתין לאישור"
+  "eventPendingApprovalLabel": "ממתין לאישור",
+  "homeAnnouncementsBanner": "הודעות מ־C2C 📣",
+  "announcementsTitle": "הודעות מ־C2C",
+  "announcementsEmpty": "אין עדיין הודעות.",
+  "announcementsLoadError": "לא ניתן לטעון את ההודעות.",
+  "announcementsNotFound": "ההודעה הזו אינה זמינה יותר.",
+  "announcementsVideoError": "לא ניתן להפעיל את הסרטון.",
+  "notificationAnnouncementPublished": "הודעה חדשה: {title}",
+  "@notificationAnnouncementPublished": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAnnouncementPublishedGeneric": "הודעה חדשה מ־C2C"
 }

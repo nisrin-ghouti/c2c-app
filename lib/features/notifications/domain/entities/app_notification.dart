@@ -27,6 +27,9 @@ enum AppNotificationType {
   /// Campus-wide: a new survey became available.
   surveyPublished,
 
+  /// Campus-wide: C2C published an announcement.
+  announcementPublished,
+
   /// Registrant-only: an event they signed up for happens tomorrow. Written
   /// by `dispatch_event_reminders()` (migration 0076).
   eventReminderTomorrow,

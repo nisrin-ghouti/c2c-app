@@ -1302,5 +1302,20 @@
   "programAcceptedStatus": "You have been accepted",
   "profileFullNameWarning": "Please note: enter your full name. This is the name event organizers will see, so use your full name rather than a nickname.",
   "registerPendingApproval": "Your registration request was sent and is waiting for approval.",
-  "eventPendingApprovalLabel": "Awaiting approval"
+  "eventPendingApprovalLabel": "Awaiting approval",
+  "homeAnnouncementsBanner": "Announcements from C2C 📣",
+  "announcementsTitle": "Announcements from C2C",
+  "announcementsEmpty": "No announcements yet.",
+  "announcementsLoadError": "Couldn't load announcements.",
+  "announcementsNotFound": "This announcement is no longer available.",
+  "announcementsVideoError": "Couldn't play this video.",
+  "notificationAnnouncementPublished": "New announcement: {title}",
+  "@notificationAnnouncementPublished": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAnnouncementPublishedGeneric": "A new announcement from C2C"
 }
