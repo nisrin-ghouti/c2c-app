@@ -1,14 +1,11 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/event_session.dart';
 
-/// Address, a still map when a pin was saved, and a button that opens Maps.
+/// Address as one Google Maps link: the directions icon sits against the text.
 class EventPlaceSnippet extends StatelessWidget {
   const EventPlaceSnippet({
     super.key,
@@ -27,9 +24,11 @@ class EventPlaceSnippet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final address = label?.trim();
     final title = caption?.trim();
     final hasAddress = address != null && address.isNotEmpty;
+    final linkLabel = hasAddress ? address : l10n.eventPlaceOpenMaps;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,37 +38,87 @@ class EventPlaceSnippet extends StatelessWidget {
             title,
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
           ),
-        if (hasAddress) ...[
+        if (hasAddress || _hasPin) ...[
           if (title != null && title.isNotEmpty) const SizedBox(height: 2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: Text(address)),
-              _OpenMapsButton(
-                latitude: latitude,
-                longitude: longitude,
-                label: address,
-              ),
-            ],
+          _LocationLink(
+            latitude: latitude,
+            longitude: longitude,
+            label: linkLabel,
+            query: hasAddress ? address : null,
           ),
-        ] else if (_hasPin)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: _OpenMapsButton(
-              latitude: latitude,
-              longitude: longitude,
-            ),
-          ),
-        if (_hasPin) ...[
-          const SizedBox(height: 8),
-          _PlaceMap(latitude: latitude!, longitude: longitude!),
         ],
       ],
     );
   }
 }
 
-/// Sessions that share a pin collapse into one map.
+/// Directions icon and address as a single control that opens Google Maps.
+///
+/// The icon stays on the start edge of the text, so a long address wraps
+/// beside it instead of leaving the icon on the far side of the card.
+class _LocationLink extends StatelessWidget {
+  const _LocationLink({
+    required this.label,
+    this.query,
+    this.latitude,
+    this.longitude,
+  });
+
+  /// What the row shows. A pin with no address uses the "Open in Maps" label.
+  final String label;
+
+  /// Address sent to Google Maps. Null keeps the search on the saved pin,
+  /// so the fallback label is never searched as a place name.
+  final String? query;
+  final double? latitude;
+  final double? longitude;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return InkWell(
+      onTap: () async {
+        final opened = await openPlaceInGoogleMaps(
+          latitude: latitude,
+          longitude: longitude,
+          label: query,
+        );
+        if (!context.mounted || opened) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.eventPlaceOpenMapsFailed)),
+        );
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.directions_outlined,
+              size: 18,
+              color: AppColors.primaryStrong,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.primaryStrong,
+                decoration: TextDecoration.underline,
+                decorationColor: AppColors.primaryStrong,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sessions that share a pin collapse into one place.
 List<EventPlaceSnippet> programPlaceSnippets(
   List<EventSession> sessions,
   String language,
@@ -106,176 +155,39 @@ List<EventPlaceSnippet> programPlaceSnippets(
   ];
 }
 
-class _OpenMapsButton extends StatelessWidget {
-  const _OpenMapsButton({
-    this.latitude,
-    this.longitude,
-    this.label,
-  });
-
-  final double? latitude;
-  final double? longitude;
-  final String? label;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return IconButton(
-      tooltip: l10n.eventPlaceOpenMaps,
-      visualDensity: VisualDensity.compact,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-      onPressed: () async {
-        final opened = await openPlaceInMaps(
-          latitude: latitude,
-          longitude: longitude,
-          label: label,
-        );
-        if (!context.mounted || opened) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.eventPlaceOpenMapsFailed)),
-        );
-      },
-      icon: const Icon(
-        Icons.directions_outlined,
-        size: 22,
-        color: AppColors.primaryStrong,
-      ),
-    );
-  }
-}
-
-/// Opens the saved pin in Apple Maps on iPhone, the maps app on Android,
-/// and Google Maps everywhere else. Coordinates win over the address text.
-Future<bool> openPlaceInMaps({
+/// Opens the saved place in Google Maps. Coordinates win over the address.
+Future<bool> openPlaceInGoogleMaps({
   double? latitude,
   double? longitude,
   String? label,
 }) async {
+  final uri = googleMapsPlaceUri(
+    latitude: latitude,
+    longitude: longitude,
+    label: label,
+  );
+  if (uri == null) return false;
+
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Google Maps search for a pin, or for the address when no pin was saved.
+Uri? googleMapsPlaceUri({
+  double? latitude,
+  double? longitude,
+  String? label,
+}) {
   final address = label?.trim();
   final hasPin = latitude != null && longitude != null;
   final hasLabel = address != null && address.isNotEmpty;
-  if (!hasPin && !hasLabel) return false;
+  if (!hasPin && !hasLabel) return null;
 
-  final google = Uri.https('www.google.com', '/maps/search/', {
+  return Uri.https('www.google.com', '/maps/search/', {
     'api': '1',
     'query': hasPin ? '$latitude,$longitude' : address!,
   });
-
-  final Uri primary;
-  if (kIsWeb) {
-    primary = google;
-  } else if (defaultTargetPlatform == TargetPlatform.iOS) {
-    primary = Uri.https('maps.apple.com', '/', {
-      if (hasPin) 'll': '$latitude,$longitude',
-      'q': hasLabel ? address : '$latitude,$longitude',
-    });
-  } else if (defaultTargetPlatform == TargetPlatform.android) {
-    primary = hasPin
-        ? Uri.parse('geo:$latitude,$longitude?q=$latitude,$longitude')
-        : Uri.parse('geo:0,0?q=${Uri.encodeComponent(address!)}');
-  } else {
-    primary = google;
-  }
-
-  final targets = <Uri>[primary];
-  if (primary != google) targets.add(google);
-
-  for (final uri in targets) {
-    try {
-      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        return true;
-      }
-    } catch (_) {
-      // Try the Google Maps page next.
-    }
-  }
-  return false;
-}
-
-class _PlaceMap extends StatelessWidget {
-  const _PlaceMap({
-    required this.latitude,
-    required this.longitude,
-  });
-
-  final double latitude;
-  final double longitude;
-
-  @override
-  Widget build(BuildContext context) {
-    final point = LatLng(latitude, longitude);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: SizedBox(
-          height: 180,
-          width: double.infinity,
-          child: FlutterMap(
-            key: ValueKey('$latitude,$longitude'),
-            options: MapOptions(
-              initialCenter: point,
-              initialZoom: 16,
-              interactionOptions: const InteractionOptions(
-                flags: InteractiveFlag.none,
-              ),
-            ),
-            children: [
-              TileLayer(
-                urlTemplate:
-                    'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
-                subdomains: const ['a', 'b', 'c'],
-                userAgentPackageName: 'com.c2c.connecttocollect',
-              ),
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: point,
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.topCenter,
-                    child: const Icon(
-                      Icons.location_on,
-                      color: AppColors.primaryStrong,
-                      size: 36,
-                    ),
-                  ),
-                ],
-              ),
-              const Align(
-                alignment: Alignment.bottomLeft,
-                child: _MapCredit(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MapCredit extends StatelessWidget {
-  const _MapCredit();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: const Text(
-        '© OpenStreetMap France © OpenStreetMap',
-        style: TextStyle(fontSize: 10, color: AppColors.mutedForeground),
-      ),
-    );
-  }
 }

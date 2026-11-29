@@ -164,7 +164,7 @@ class EventProfileBody extends ConsumerWidget {
             child: Text(description),
           ),
 
-        // 6. Location — text always, and a map when a pin was saved.
+        // 6. Location — the address opens Google Maps. The pin icon stays.
         if (!isProgram &&
             ((location != null && location.trim().isNotEmpty) || hasEventPin))
           _Section(
