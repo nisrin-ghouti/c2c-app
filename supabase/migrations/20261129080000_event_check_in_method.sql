@@ -5,12 +5,19 @@
 -- both: both buttons.
 -- Existing events stay on both, which is how they already behave.
 
+-- Default is set here so existing rows are 'both' without rewriting them.
 alter table public.events
-  add column if not exists check_in_method text;
+  add column if not exists check_in_method text not null default 'both';
 
+-- If a previous attempt left the column nullable, fill the blanks. That
+-- update queues trg_notify_event_published_deferred, so the trigger has to
+-- run before the next ALTER. A fresh column already has the default, so
+-- this update touches no rows.
 update public.events
 set check_in_method = 'both'
 where check_in_method is null;
+
+set constraints all immediate;
 
 alter table public.events
   alter column check_in_method set default 'both';
