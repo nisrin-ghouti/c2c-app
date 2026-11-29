@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../../domain/entities/acceptance_mode.dart';
+import '../../domain/entities/check_in_method.dart';
 import '../../domain/entities/attendance_prompt.dart';
 import '../../domain/entities/audience_group.dart';
 import '../../domain/entities/campus_event.dart';
@@ -329,6 +330,7 @@ class EventsRepositoryImpl implements EventsRepository {
       if (event.registrationStatus == EventRegistrationStatus.notRegistered) {
         continue;
       }
+      if (!event.checkInMethod.allowsLocation) continue;
       if (event.requiresApproval && !accepted.contains(event.id)) continue;
 
       if (event.eventKind == EventKind.program) {
@@ -438,6 +440,9 @@ class EventsRepositoryImpl implements EventsRepository {
       ),
       acceptanceMode: AcceptanceMode.tryParse(
         row['acceptance_mode'] as String?,
+      ),
+      checkInMethod: CheckInMethod.resolve(
+        row['check_in_method'] as String?,
       ),
       approvalStatus: EventApprovalStatus.fromDbValue(
         (row['approval_status'] as String?) ?? 'approved',

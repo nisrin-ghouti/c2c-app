@@ -733,6 +733,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Students register first. You choose who is accepted.';
 
   @override
+  String get eventFormCheckInLabel => 'Attendance check-in';
+
+  @override
+  String get eventFormCheckInLocation => 'Location';
+
+  @override
+  String get eventFormCheckInQr => 'QR code';
+
+  @override
+  String get eventFormCheckInBoth => 'Both';
+
+  @override
+  String get eventFormCheckInHintLocation =>
+      'Students confirm attendance when they are at the event.';
+
+  @override
+  String get eventFormCheckInHintQr =>
+      'Students check in by scanning the QR code.';
+
+  @override
+  String get eventFormCheckInHintBoth =>
+      'Students can confirm by location or by scanning the QR code. Both buttons are shown.';
+
+  @override
   String get eventFiltersButton => 'Filters';
 
   @override

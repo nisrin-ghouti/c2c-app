@@ -1426,6 +1426,48 @@ abstract class AppLocalizations {
   /// **'Students register first. You choose who is accepted.'**
   String get eventFormAcceptanceHintApproval;
 
+  /// No description provided for @eventFormCheckInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance check-in'**
+  String get eventFormCheckInLabel;
+
+  /// No description provided for @eventFormCheckInLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get eventFormCheckInLocation;
+
+  /// No description provided for @eventFormCheckInQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get eventFormCheckInQr;
+
+  /// No description provided for @eventFormCheckInBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get eventFormCheckInBoth;
+
+  /// No description provided for @eventFormCheckInHintLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Students confirm attendance when they are at the event.'**
+  String get eventFormCheckInHintLocation;
+
+  /// No description provided for @eventFormCheckInHintQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Students check in by scanning the QR code.'**
+  String get eventFormCheckInHintQr;
+
+  /// No description provided for @eventFormCheckInHintBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Students can confirm by location or by scanning the QR code. Both buttons are shown.'**
+  String get eventFormCheckInHintBoth;
+
   /// No description provided for @eventFiltersButton.
   ///
   /// In en, this message translates to:

@@ -15,6 +15,7 @@ import '../../../admin/domain/entities/option_list_item.dart';
 import '../../../admin/domain/entities/option_list_type.dart';
 import '../../../admin/presentation/providers/admin_providers.dart';
 import '../../domain/entities/acceptance_mode.dart';
+import '../../domain/entities/check_in_method.dart';
 import '../../domain/entities/campus_event.dart';
 import '../../domain/entities/event_draft.dart';
 import '../../domain/entities/event_kind.dart';
@@ -99,6 +100,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
   late EventVisibility _visibility;
   late EventKind _eventKind;
   late AcceptanceMode _acceptanceMode;
+  late CheckInMethod _checkInMethod;
   bool _acceptanceTouched = false;
   final Set<String> _selectedFaculties = {};
   final Set<String> _selectedDegrees = {};
@@ -145,6 +147,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
             ? AcceptanceMode.approval
             : AcceptanceMode.auto);
     _acceptanceTouched = event != null;
+    _checkInMethod = event?.checkInMethod ?? CheckInMethod.both;
 
     if (event != null &&
         (event.visibility == EventVisibility.specificFaculties ||
@@ -361,6 +364,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
       visibilityTargets: visibilityTargets,
       eventKind: _eventKind,
       acceptanceMode: _acceptanceMode,
+      checkInMethod: _checkInMethod,
       sessions: sessionDrafts,
     );
 
@@ -480,6 +484,42 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
                 _acceptanceMode == AcceptanceMode.approval
                     ? l10n.eventFormAcceptanceHintApproval
                     : l10n.eventFormAcceptanceHintAuto,
+                style: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.eventFormCheckInLabel,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              SegmentedToggle<CheckInMethod>(
+                options: [
+                  SegmentOption(
+                    value: CheckInMethod.location,
+                    label: l10n.eventFormCheckInLocation,
+                  ),
+                  SegmentOption(
+                    value: CheckInMethod.qr,
+                    label: l10n.eventFormCheckInQr,
+                  ),
+                  SegmentOption(
+                    value: CheckInMethod.both,
+                    label: l10n.eventFormCheckInBoth,
+                  ),
+                ],
+                value: _checkInMethod,
+                onChanged: (value) => setState(() => _checkInMethod = value),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                switch (_checkInMethod) {
+                  CheckInMethod.location => l10n.eventFormCheckInHintLocation,
+                  CheckInMethod.qr => l10n.eventFormCheckInHintQr,
+                  CheckInMethod.both => l10n.eventFormCheckInHintBoth,
+                },
                 style: const TextStyle(
                   color: AppColors.mutedForeground,
                   fontSize: 13,

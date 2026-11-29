@@ -1,4 +1,5 @@
 import 'acceptance_mode.dart';
+import 'check_in_method.dart';
 import 'event_kind.dart';
 import 'event_session_draft.dart';
 import 'event_visibility.dart';
@@ -28,6 +29,7 @@ class EventDraft {
     this.visibilityTargets = const [],
     this.eventKind = EventKind.single,
     this.acceptanceMode = AcceptanceMode.auto,
+    this.checkInMethod = CheckInMethod.both,
     this.sessions = const [],
   });
 
@@ -50,6 +52,7 @@ class EventDraft {
   final EventKind eventKind;
 
   final AcceptanceMode acceptanceMode;
+  final CheckInMethod checkInMethod;
 
   /// Only meaningful when [eventKind] is `program` — one row per session.
   final List<EventSessionDraft> sessions;
@@ -80,6 +83,7 @@ class EventDraft {
     'visibility_targets': visibilityTargets.map((t) => t.toJson()).toList(),
     'event_kind': eventKind.dbValue,
     'acceptance_mode': acceptanceMode.dbValue,
+    'check_in_method': checkInMethod.dbValue,
   };
 
   /// `null` means "don't touch existing sessions" (single events, or a

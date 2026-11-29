@@ -252,12 +252,14 @@ class _MyEventsScreenState extends ConsumerState<MyEventsScreen> {
                               builder: (_) => EventDetailScreen(event: event),
                             ),
                           ),
-                          onCheckIn: () => Navigator.of(context).push(
+                          onCheckIn: event.checkInMethod.allowsQr
+                              ? () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) =>
                                   EventAttendanceScanScreen(event: event),
                             ),
-                          ),
+                          )
+                              : null,
                           onCancel: () => _cancelRegistration(event, l10n),
                           onRegister: () {},
                           onDelete: () {},

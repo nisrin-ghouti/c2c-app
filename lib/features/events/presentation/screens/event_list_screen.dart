@@ -416,12 +416,14 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                               builder: (_) => EventDetailScreen(event: event),
                             ),
                           ),
-                          onCheckIn: () => Navigator.of(context).push(
+                          onCheckIn: event.checkInMethod.allowsQr
+                              ? () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) =>
                                   EventAttendanceScanScreen(event: event),
                             ),
-                          ),
+                          )
+                              : null,
                           onRegister: () async {
                             final result = await ref
                                 .read(eventActionsControllerProvider.notifier)

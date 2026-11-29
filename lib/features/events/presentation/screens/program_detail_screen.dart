@@ -329,7 +329,7 @@ class _SessionRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (canManage) ...[
+              if (canManage && event.checkInMethod.allowsQr) ...[
                 const SizedBox(width: 8),
                 _IconAction(
                   icon: Icons.qr_code_2,
@@ -420,7 +420,7 @@ class _SessionStatus extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (canConfirm) ...[
+            if (canConfirm && event.checkInMethod.allowsLocation) ...[
               _SessionActionButton(
                 label: l10n.attendanceConfirmAction,
                 icon: Icons.my_location,
@@ -429,10 +429,11 @@ class _SessionStatus extends StatelessWidget {
               ),
               const SizedBox(height: 8),
             ],
-            _SessionActionButton(
-              label: l10n.eventScanToCheckInAction,
-              icon: Icons.qr_code_scanner,
-              onPressed: () => Navigator.of(context).push(
+            if (event.checkInMethod.allowsQr)
+              _SessionActionButton(
+                label: l10n.eventScanToCheckInAction,
+                icon: Icons.qr_code_scanner,
+                onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => EventAttendanceScanScreen(
                     event: event,

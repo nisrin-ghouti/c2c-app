@@ -718,6 +718,29 @@ class AppLocalizationsHe extends AppLocalizations {
       'הסטודנטים נרשמים קודם, ואתם בוחרים את מי לקבל.';
 
   @override
+  String get eventFormCheckInLabel => 'אישור נוכחות';
+
+  @override
+  String get eventFormCheckInLocation => 'מיקום';
+
+  @override
+  String get eventFormCheckInQr => 'קוד QR';
+
+  @override
+  String get eventFormCheckInBoth => 'שניהם';
+
+  @override
+  String get eventFormCheckInHintLocation =>
+      'הסטודנטים מאשרים נוכחות כשהם במקום האירוע.';
+
+  @override
+  String get eventFormCheckInHintQr => 'הסטודנטים מאשרים נוכחות בסריקת קוד QR.';
+
+  @override
+  String get eventFormCheckInHintBoth =>
+      'הסטודנטים יכולים לאשר לפי מיקום או בסריקת QR. שני הכפתורים מוצגים.';
+
+  @override
   String get eventFiltersButton => 'סינון';
 
   @override

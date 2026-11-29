@@ -398,26 +398,28 @@ class EventDetailScreen extends ConsumerWidget {
                     else
                       Row(
                         children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => EventQrDisplayScreen(
-                                    title: event.localizedTitle(
-                                      Localizations.localeOf(
-                                        context,
-                                      ).languageCode,
+                          if (event.checkInMethod.allowsQr) ...[
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => EventQrDisplayScreen(
+                                      title: event.localizedTitle(
+                                        Localizations.localeOf(
+                                          context,
+                                        ).languageCode,
+                                      ),
+                                      eventId: event.id,
+                                      initialEnabled: event.qrEnabled,
                                     ),
-                                    eventId: event.id,
-                                    initialEnabled: event.qrEnabled,
                                   ),
                                 ),
+                                icon: const Icon(Icons.qr_code_2, size: 18),
+                                label: Text(l10n.eventShowQrAction),
                               ),
-                              icon: const Icon(Icons.qr_code_2, size: 18),
-                              label: Text(l10n.eventShowQrAction),
                             ),
-                          ),
-                          const SizedBox(width: 10),
+                            const SizedBox(width: 10),
+                          ],
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: () => Navigator.of(context).push(
@@ -756,7 +758,19 @@ class _CtaSection extends StatelessWidget {
           tone: BannerTone.success,
         );
       case EventRegistrationStatus.registered:
-        if (!confirmOpen) return _scanButton();
+        final showConfirm =
+            event.checkInMethod.allowsLocation && confirmOpen;
+        final showScan = event.checkInMethod.allowsQr;
+        if (!showConfirm && !showScan) return const SizedBox.shrink();
+        if (showConfirm && !showScan) {
+          return _attendanceButton(
+            label: l10n.attendanceConfirmAction,
+            icon: Icons.my_location,
+            onPressed: onConfirm,
+            loading: busy,
+          );
+        }
+        if (!showConfirm) return _scanButton();
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

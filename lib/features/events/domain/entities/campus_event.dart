@@ -1,4 +1,5 @@
 import 'acceptance_mode.dart';
+import 'check_in_method.dart';
 import 'event_approval_status.dart';
 import 'program_session_window.dart';
 import 'event_kind.dart';
@@ -28,6 +29,7 @@ class CampusEvent {
     this.description,
     this.eventKind = EventKind.single,
     this.acceptanceMode,
+    this.checkInMethod = CheckInMethod.both,
     this.approvalStatus = EventApprovalStatus.approved,
     this.rejectionReason,
     this.visibility = EventVisibility.everyone,
@@ -85,6 +87,7 @@ class CampusEvent {
   /// events do not. Distinct from [approvalStatus], which is whether the
   /// event itself has been published.
   final AcceptanceMode? acceptanceMode;
+  final CheckInMethod checkInMethod;
 
   final EventApprovalStatus approvalStatus;
   final String? rejectionReason;
@@ -249,6 +252,7 @@ class CampusEvent {
       description: description,
       eventKind: eventKind,
       acceptanceMode: acceptanceMode,
+      checkInMethod: checkInMethod,
       approvalStatus: approvalStatus ?? this.approvalStatus,
       rejectionReason: rejectionReason,
       visibility: visibility,

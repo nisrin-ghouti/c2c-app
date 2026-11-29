@@ -721,6 +721,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'يسجّل الطلاب أولاً، ثم تختار من يُقبل.';
 
   @override
+  String get eventFormCheckInLabel => 'تأكيد الحضور';
+
+  @override
+  String get eventFormCheckInLocation => 'الموقع';
+
+  @override
+  String get eventFormCheckInQr => 'رمز QR';
+
+  @override
+  String get eventFormCheckInBoth => 'كلاهما';
+
+  @override
+  String get eventFormCheckInHintLocation =>
+      'يؤكد الطلاب حضورهم عندما يكونون في موقع الفعالية.';
+
+  @override
+  String get eventFormCheckInHintQr => 'يسجّل الطلاب حضورهم بمسح رمز QR.';
+
+  @override
+  String get eventFormCheckInHintBoth =>
+      'يمكن للطلاب التأكيد حسب الموقع أو بمسح رمز QR. يظهر الزران معاً.';
+
+  @override
   String get eventFiltersButton => 'الفلاتر';
 
   @override
