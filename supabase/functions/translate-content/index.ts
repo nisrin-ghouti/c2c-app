@@ -101,18 +101,54 @@ const FIELD_GROUPS: Record<string, [string, Record<TargetLang, string>][]> = {
   ],
 };
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Google returns entities such as &#39; even with format=text. The push
+// translator already decodes these; the stored event text should too.
+function decodeHtml(value: string): string {
+  const named: Record<string, string> = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    quot: '"',
+    apos: "'",
+  };
+  return value
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (entity, name) => named[name.toLowerCase()] ?? entity);
+}
+
+function isRateLimited(status: number, body: string): boolean {
+  return status === 429 || (status === 403 && body.includes("Rate Limit"));
+}
+
+// One language at a time, with a short retry when Google answers 403/429.
+// A single rate-limit response used to throw away every language, because
+// nothing was written until all three calls had returned.
 async function translateBatch(texts: string[], target: TargetLang, apiKey: string): Promise<string[]> {
   if (texts.length === 0) return [];
-  const res = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${apiKey}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ q: texts, target, format: "text" }),
-  });
-  if (!res.ok) {
-    throw new Error(`Google Translate API error (${res.status}): ${await res.text()}`);
+  let lastError = "Google Translate API error";
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const res = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q: texts, target, format: "text" }),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      return json.data.translations.map((t: { translatedText: string }) => decodeHtml(t.translatedText));
+    }
+    const body = await res.text();
+    lastError = `Google Translate API error (${res.status}): ${body}`;
+    if (!isRateLimited(res.status, body) || attempt === 3) {
+      throw new Error(lastError);
+    }
+    await sleep(1000 * attempt);
   }
-  const json = await res.json();
-  return json.data.translations.map((t: { translatedText: string }) => t.translatedText);
+  throw new Error(lastError);
 }
 
 
@@ -162,22 +198,35 @@ async function translateRow(
 
   if (TARGET_LANGS.every((lang) => needs[lang].length === 0)) return [];
 
-  const [enResults, arResults, heResults] = await Promise.all([
-    translateBatch(needs.en.map((x) => x.text), "en", translateApiKey),
-    translateBatch(needs.ar.map((x) => x.text), "ar", translateApiKey),
-    translateBatch(needs.he.map((x) => x.text), "he", translateApiKey),
-  ]);
-  const results: Record<TargetLang, string[]> = { en: enResults, ar: arResults, he: heResults };
-
-  const update: Record<string, string> = {};
+  // Write each language as it succeeds. A rate limit on Hebrew must not
+  // discard an Arabic translation that already came back.
+  const written: string[] = [];
+  const failures: string[] = [];
   for (const lang of TARGET_LANGS) {
-    needs[lang].forEach((x, i) => (update[x.column] = results[lang][i]));
+    if (needs[lang].length === 0) continue;
+    try {
+      const translated = await translateBatch(
+        needs[lang].map((x) => x.text),
+        lang,
+        translateApiKey,
+      );
+      const update: Record<string, string> = {};
+      needs[lang].forEach((x, i) => (update[x.column] = translated[i]));
+      const { error: updateError } = await adminClient.from(table).update(update).eq("id", id);
+      if (updateError) throw new Error(updateError.message);
+      written.push(...Object.keys(update));
+    } catch (e) {
+      failures.push(String(e));
+    }
   }
 
-  const { error: updateError } = await adminClient.from(table).update(update).eq("id", id);
-  if (updateError) throw new Error(updateError.message);
+  // A partial write stays in the row, but the call still fails so the
+  // admin app can retry the languages that did not land.
+  if (failures.length > 0) {
+    throw new Error(failures.join("\n"));
+  }
 
-  return Object.keys(update);
+  return written;
 }
 
 Deno.serve(async (req) => {
