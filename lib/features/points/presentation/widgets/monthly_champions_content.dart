@@ -77,10 +77,17 @@ class MonthlyChampionsContent extends ConsumerWidget {
         final LeaderboardEntry? viewerEntry = data.leaderboard
             .cast<LeaderboardEntry?>()
             .firstWhere((e) => e!.userId == viewerId, orElse: () => null);
-
-        final showChampionsDemo = !ref.watch(
-          hasSeenDemoProvider(DemoKey.champions),
+        // The personal rank card is part of this screen. A hidden account
+        // must not show up there either, including when that person is the
+        // one looking.
+        final viewerIsHidden = isHiddenMonthlyChampion(
+          userId: viewerId,
+          fullName: viewerEntry?.fullName ?? '',
         );
+
+        final showChampionsDemo =
+            !viewerIsHidden &&
+            !ref.watch(hasSeenDemoProvider(DemoKey.champions));
         if (showChampionsDemo) {
           startContextualDemoOnce(
             context: context,
@@ -90,19 +97,24 @@ class MonthlyChampionsContent extends ConsumerWidget {
           );
         }
 
-        final rankCard = MyRankCard(
-          myRank: myRank,
-          myName: viewerEntry?.fullName ?? '',
-          myAvatarHue: viewerEntry?.avatarHue ?? 220,
-        );
-        final myRankCard = showChampionsDemo
+        final Widget? myRankCard = viewerIsHidden
+            ? null
+            : showChampionsDemo
             ? ContextualShowcase(
                 showcaseKey: _rankCardShowcaseKey,
                 title: l10n.demoChampionsTitle,
                 description: l10n.demoChampionsMessage,
-                child: rankCard,
+                child: MyRankCard(
+                  myRank: myRank,
+                  myName: viewerEntry?.fullName ?? '',
+                  myAvatarHue: viewerEntry?.avatarHue ?? 220,
+                ),
               )
-            : rankCard;
+            : MyRankCard(
+                myRank: myRank,
+                myName: viewerEntry?.fullName ?? '',
+                myAvatarHue: viewerEntry?.avatarHue ?? 220,
+              );
         final podium = top3.isEmpty ? null : ChampionsPodium(top3: top3);
 
         return Column(
@@ -114,7 +126,10 @@ class MonthlyChampionsContent extends ConsumerWidget {
             // stacked on narrow phones so neither gets squeezed.
             LayoutBuilder(
               builder: (context, constraints) {
-                if (podium == null) return myRankCard;
+                if (podium == null) {
+                  return myRankCard ?? const SizedBox.shrink();
+                }
+                if (myRankCard == null) return podium;
                 if (constraints.maxWidth >= 480) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
