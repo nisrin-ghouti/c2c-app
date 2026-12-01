@@ -247,7 +247,10 @@ class _SessionRow extends StatelessWidget {
     // rather than whatever language the admin happened to type.
     final languageCode = Localizations.localeOf(context).languageCode;
     final sessionTitle = session.localizedTitle(languageCode);
-    final sessionLocation = session.localizedLocation(languageCode);
+    final sessionLocation = [
+      session.localizedLocation(languageCode)?.trim(),
+      session.locationDetail?.trim(),
+    ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -301,7 +304,7 @@ class _SessionRow extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (sessionLocation != null && sessionLocation.isNotEmpty)
+                    if (sessionLocation.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Row(

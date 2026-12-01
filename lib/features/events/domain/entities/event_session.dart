@@ -15,6 +15,7 @@ class EventSession {
     this.location,
     this.latitude,
     this.longitude,
+    this.locationDetail,
     this.qrEnabled = true,
     this.registrationStatus = EventRegistrationStatus.notRegistered,
     this.titleEn,
@@ -33,6 +34,9 @@ class EventSession {
   final String? location;
   final double? latitude;
   final double? longitude;
+
+  /// Level or room for this session. Shown with the map.
+  final String? locationDetail;
   final bool qrEnabled;
   final EventRegistrationStatus registrationStatus;
 
@@ -87,6 +91,7 @@ class EventSession {
       location: location,
       latitude: latitude,
       longitude: longitude,
+      locationDetail: locationDetail,
       qrEnabled: qrEnabled,
       registrationStatus: registrationStatus ?? this.registrationStatus,
       titleEn: titleEn,

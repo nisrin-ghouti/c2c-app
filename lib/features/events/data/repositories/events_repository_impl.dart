@@ -222,6 +222,7 @@ class EventsRepositoryImpl implements EventsRepository {
         location: row['location'] as String?,
         latitude: _coordinate(row['latitude']),
         longitude: _coordinate(row['longitude']),
+        locationDetail: row['location_detail'] as String?,
         qrEnabled: row['qr_enabled'] as bool? ?? true,
         registrationStatus: status,
         titleEn: row['title_en'] as String?,
@@ -422,6 +423,7 @@ class EventsRepositoryImpl implements EventsRepository {
       location: row['location'] as String?,
       latitude: _coordinate(row['latitude']),
       longitude: _coordinate(row['longitude']),
+      locationDetail: row['location_detail'] as String?,
       // .toLocal(): Postgres returns starts_at/ends_at as UTC timestamptz
       // strings — converting here means every screen that reads this field
       // (formatting, comparisons against DateTime.now()) sees the viewer's

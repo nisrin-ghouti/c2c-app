@@ -18,6 +18,7 @@ class CampusEvent {
     required this.location,
     this.latitude,
     this.longitude,
+    this.locationDetail,
     required this.startsAt,
     required this.endsAt,
     required this.points,
@@ -65,6 +66,9 @@ class CampusEvent {
   /// attendance alert is not limited by distance.
   final double? latitude;
   final double? longitude;
+
+  /// Level or room typed beside the pin. Shown with the map, not searched.
+  final String? locationDetail;
   final DateTime startsAt;
   final DateTime endsAt;
   final int points;
@@ -241,6 +245,7 @@ class CampusEvent {
       location: location,
       latitude: latitude,
       longitude: longitude,
+      locationDetail: locationDetail,
       startsAt: startsAt,
       endsAt: endsAt,
       points: points,

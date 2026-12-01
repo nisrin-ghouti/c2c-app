@@ -51,6 +51,7 @@ class _SessionFormRow {
     String? location,
     this.latitude,
     this.longitude,
+    this.locationDetail,
   }) : titleController = TextEditingController(text: title ?? ''),
        locationController = TextEditingController(text: location ?? '');
 
@@ -60,6 +61,7 @@ class _SessionFormRow {
   DateTime? endsAt;
   double? latitude;
   double? longitude;
+  final String? locationDetail;
 
   void dispose() {
     titleController.dispose();
@@ -94,6 +96,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
   DateTime? _endsAt;
   double? _latitude;
   double? _longitude;
+  String? _locationDetail;
   String? _category;
   late final TextEditingController _organizerDescriptionController;
   late final TextEditingController _externalLinkController;
@@ -132,6 +135,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
     _endsAt = event?.endsAt;
     _latitude = event?.latitude;
     _longitude = event?.longitude;
+    _locationDetail = event?.locationDetail;
     _category = event?.category;
     _organizerDescriptionController = TextEditingController(
       text: event?.organizerDescription ?? '',
@@ -191,6 +195,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
                 location: s.location,
                 latitude: s.latitude,
                 longitude: s.longitude,
+                locationDetail: s.locationDetail,
               ),
             ),
           );
@@ -315,6 +320,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
                   : row.locationController.text.trim(),
               latitude: row.latitude,
               longitude: row.longitude,
+              locationDetail: row.locationDetail,
             ),
           )
           .toList();
@@ -346,6 +352,7 @@ class _EventCreateEditScreenState extends ConsumerState<EventCreateEditScreen> {
           : _locationController.text.trim(),
       latitude: _latitude,
       longitude: _longitude,
+      locationDetail: _locationDetail,
       startsAt: _startsAt!,
       endsAt: _endsAt!,
       points: int.tryParse(_pointsController.text.trim()) ?? 20,

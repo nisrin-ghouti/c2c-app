@@ -17,6 +17,7 @@ class EventDraft {
     this.location,
     this.latitude,
     this.longitude,
+    this.locationDetail,
     required this.startsAt,
     required this.endsAt,
     required this.points,
@@ -39,6 +40,7 @@ class EventDraft {
   final String? location;
   final double? latitude;
   final double? longitude;
+  final String? locationDetail;
   final DateTime startsAt;
   final DateTime endsAt;
   final int points;
@@ -64,6 +66,7 @@ class EventDraft {
     'location': location,
     'latitude': latitude,
     'longitude': longitude,
+    'location_detail': locationDetail,
     // .toUtc() first: startsAt/endsAt come from the date/time picker as
     // local wall-clock DateTimes (isUtc: false). Serializing those
     // directly omits a timezone offset, so Postgres would store the

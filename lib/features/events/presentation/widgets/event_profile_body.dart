@@ -76,6 +76,7 @@ class EventProfileBody extends ConsumerWidget {
         ? programPlaceSnippets(sessions, languageCode)
         : const <EventPlaceSnippet>[];
     final hasEventPin = event.latitude != null && event.longitude != null;
+    final hasLocationDetail = event.locationDetail?.trim().isNotEmpty == true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,12 +167,15 @@ class EventProfileBody extends ConsumerWidget {
 
         // 6. Location — the address opens Google Maps. The pin icon stays.
         if (!isProgram &&
-            ((location != null && location.trim().isNotEmpty) || hasEventPin))
+            ((location != null && location.trim().isNotEmpty) ||
+                hasEventPin ||
+                hasLocationDetail))
           _Section(
             title: l10n.eventProfileLocationLabel,
             icon: Icons.location_on_outlined,
             child: EventPlaceSnippet(
               label: location,
+              detail: event.locationDetail,
               latitude: event.latitude,
               longitude: event.longitude,
             ),
@@ -464,9 +468,14 @@ class _SessionAttendance extends StatelessWidget {
 
 /// A session's venue in [languageCode], or an em dash when it has none.
 String _sessionLocation(EventSession session, String languageCode) {
-  final value = session.localizedLocation(languageCode);
-  if (value == null || value.trim().isEmpty) return '—';
-  return value;
+  final value = session.localizedLocation(languageCode)?.trim();
+  final room = session.locationDetail?.trim();
+  final parts = <String>[
+    if (value != null && value.isNotEmpty) value,
+    if (room != null && room.isNotEmpty) room,
+  ];
+  if (parts.isEmpty) return '—';
+  return parts.join(' · ');
 }
 
 class _ImageFallback extends StatelessWidget {

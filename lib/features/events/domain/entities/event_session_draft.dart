@@ -8,6 +8,7 @@ class EventSessionDraft {
     this.location,
     this.latitude,
     this.longitude,
+    this.locationDetail,
   });
 
   final String title;
@@ -16,6 +17,7 @@ class EventSessionDraft {
   final String? location;
   final double? latitude;
   final double? longitude;
+  final String? locationDetail;
 
   Map<String, dynamic> toJson() => {
     'title': title,
@@ -27,5 +29,6 @@ class EventSessionDraft {
     'location': location,
     'latitude': latitude,
     'longitude': longitude,
+    'location_detail': locationDetail,
   };
 }
