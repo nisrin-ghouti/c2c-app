@@ -9,6 +9,7 @@ import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
 import '../../../onboarding/presentation/widgets/contextual_showcase.dart';
 import '../../domain/entities/leaderboard_entry.dart';
+import '../../domain/hidden_monthly_champions.dart';
 import '../controllers/points_controller.dart';
 import 'champions_leaderboard_list.dart';
 import 'champions_podium.dart';
@@ -55,7 +56,8 @@ class MonthlyChampionsContent extends ConsumerWidget {
         child: Center(child: Text(l10n.championsLoadError)),
       ),
       data: (data) {
-        final leaderboard = data.leaderboard;
+        final leaderboard = leaderboardWithoutHiddenStaff(data.leaderboard);
+        final myRank = myRankWithoutHiddenStaff(data.myRank, data.leaderboard);
         if (leaderboard.isEmpty) {
           return _guideWrap(
             l10n,
@@ -72,7 +74,7 @@ class MonthlyChampionsContent extends ConsumerWidget {
         }
 
         final top3 = leaderboard.take(3).toList();
-        final LeaderboardEntry? viewerEntry = leaderboard
+        final LeaderboardEntry? viewerEntry = data.leaderboard
             .cast<LeaderboardEntry?>()
             .firstWhere((e) => e!.userId == viewerId, orElse: () => null);
 
@@ -89,7 +91,7 @@ class MonthlyChampionsContent extends ConsumerWidget {
         }
 
         final rankCard = MyRankCard(
-          myRank: data.myRank,
+          myRank: myRank,
           myName: viewerEntry?.fullName ?? '',
           myAvatarHue: viewerEntry?.avatarHue ?? 220,
         );

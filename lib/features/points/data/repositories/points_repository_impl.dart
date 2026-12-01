@@ -1,4 +1,5 @@
 import '../../domain/entities/champions_announcement.dart';
+import '../../domain/hidden_monthly_champions.dart';
 import '../../domain/entities/leaderboard_entry.dart';
 import '../../domain/entities/my_monthly_rank.dart';
 import '../../domain/entities/point_transaction_entry.dart';
@@ -68,19 +69,20 @@ class PointsRepositoryImpl implements PointsRepository {
     final top3Rows = List<Map<String, dynamic>>.from(
       result['top3'] as List? ?? const [],
     );
+    final top3 = top3Rows.map((row) {
+      return ChampionResult(
+        rank: (row['rank'] as num).toInt(),
+        userId: row['user_id'] as String,
+        fullName: (row['full_name'] as String?) ?? '',
+        avatarHue: (row['avatar_hue'] as int?) ?? 220,
+        avatarUrl: row['avatar_url'] as String?,
+        points: (row['points'] as num?)?.toInt() ?? 0,
+        bonus: (row['bonus'] as num?)?.toInt() ?? 0,
+      );
+    }).toList();
     return ChampionsAnnouncement(
       month: DateTime.parse(result['month'] as String),
-      top3: top3Rows.map((row) {
-        return ChampionResult(
-          rank: (row['rank'] as num).toInt(),
-          userId: row['user_id'] as String,
-          fullName: (row['full_name'] as String?) ?? '',
-          avatarHue: (row['avatar_hue'] as int?) ?? 220,
-          avatarUrl: row['avatar_url'] as String?,
-          points: (row['points'] as num?)?.toInt() ?? 0,
-          bonus: (row['bonus'] as num?)?.toInt() ?? 0,
-        );
-      }).toList(),
+      top3: championResultsWithoutHiddenStaff(top3),
       myRank: (result['my_rank'] as num?)?.toInt(),
       myPoints: (result['my_points'] as num?)?.toInt(),
       myBonus: (result['my_bonus'] as num?)?.toInt(),

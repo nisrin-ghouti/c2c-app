@@ -21,6 +21,7 @@ class AnnouncementsListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final announcementsAsync = ref.watch(announcementsListProvider);
+    final readIds = ref.watch(announcementReadIdsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -60,12 +61,16 @@ class AnnouncementsListScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 itemCount: announcements.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) => _AnnouncementCard(
-                  announcement: announcements[index],
-                  onTap: () => context.push(
-                    AppRoutes.announcementDetail(announcements[index].id),
-                  ),
-                ),
+                itemBuilder: (context, index) {
+                  final announcement = announcements[index];
+                  return _AnnouncementCard(
+                    announcement: announcement,
+                    unread: !readIds.contains(announcement.id),
+                    onTap: () => context.push(
+                      AppRoutes.announcementDetail(announcement.id),
+                    ),
+                  );
+                },
               ),
             );
           },
@@ -76,15 +81,28 @@ class AnnouncementsListScreen extends ConsumerWidget {
 }
 
 class _AnnouncementCard extends StatelessWidget {
-  const _AnnouncementCard({required this.announcement, required this.onTap});
+  const _AnnouncementCard({
+    required this.announcement,
+    required this.unread,
+    required this.onTap,
+  });
 
   final AnnouncementSummary announcement;
+  final bool unread;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final titleColor = unread ? AppColors.unread : AppColors.mutedForeground;
+    final borderColor = unread
+        ? AppColors.unread.withValues(alpha: 0.35)
+        : AppColors.border;
+    final fill = unread
+        ? AppColors.unread.withValues(alpha: 0.06)
+        : AppColors.card;
+
     return Material(
-      color: AppColors.card,
+      color: fill,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -93,20 +111,31 @@ class _AnnouncementCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: borderColor),
           ),
           child: Row(
             children: [
+              if (unread) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: AppColors.unread,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       announcement.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
+                      style: TextStyle(
+                        fontWeight: unread ? FontWeight.w800 : FontWeight.w600,
                         fontSize: 15,
-                        color: AppColors.foreground,
+                        color: titleColor,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -114,15 +143,21 @@ class _AnnouncementCard extends StatelessWidget {
                       AnnouncementsListScreen.formatPublished(
                         announcement.publishedAt,
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.mutedForeground,
+                        fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
+                        color: unread
+                            ? AppColors.foreground
+                            : AppColors.mutedForeground,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.foreground),
+              Icon(
+                Icons.chevron_right,
+                color: unread ? AppColors.unread : AppColors.mutedForeground,
+              ),
             ],
           ),
         ),

@@ -23,6 +23,10 @@ abstract final class AppColors {
   /// selected-tab label in the reference design.
   static const primaryStrong = Color(0xFF8B5CF6);
 
+  /// Unread announcement title. A deep violet — same hue as [primaryStrong],
+  /// dark enough to read on a white card. Read titles use [mutedForeground].
+  static const unread = Color(0xFF6D28D9);
+
   static const secondary = Color(0xFF94DEF5); // baby blue
   static const secondaryForeground = Color(0xFF10213E);
 

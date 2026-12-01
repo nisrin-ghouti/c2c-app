@@ -8,15 +8,35 @@ import '../providers/announcements_providers.dart';
 import '../widgets/announcement_video.dart';
 import 'announcements_list_screen.dart';
 
-class AnnouncementDetailScreen extends ConsumerWidget {
+class AnnouncementDetailScreen extends ConsumerStatefulWidget {
   const AnnouncementDetailScreen({super.key, required this.announcementId});
 
   final String announcementId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AnnouncementDetailScreen> createState() =>
+      _AnnouncementDetailScreenState();
+}
+
+class _AnnouncementDetailScreenState
+    extends ConsumerState<AnnouncementDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(announcementReadIdsProvider.notifier)
+          .markRead(widget.announcementId);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final detailAsync = ref.watch(announcementDetailProvider(announcementId));
+    final detailAsync = ref.watch(
+      announcementDetailProvider(widget.announcementId),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,

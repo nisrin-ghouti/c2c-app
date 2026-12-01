@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show PostgresChangeEvent, SupabaseClient;
 
+import '../../../../core/storage/app_preferences.dart';
+import '../../../../core/storage/shared_preferences_provider.dart';
 import '../../../../main.dart' show supabase;
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/datasources/announcements_remote_data_source.dart';
 import '../../data/repositories/announcements_repository_impl.dart';
 import '../../domain/entities/announcement.dart';
@@ -37,6 +40,37 @@ final announcementsListProvider =
 final announcementDetailProvider = FutureProvider.autoDispose
     .family<AnnouncementDetail?, String>((ref, id) {
       return ref.watch(announcementsRepositoryProvider).getAnnouncement(id);
+    });
+
+/// Ids this student has opened. Opening the detail screen marks one read so
+/// the list can paint unread and read titles in different colors.
+class AnnouncementReadController extends StateNotifier<Set<String>> {
+  AnnouncementReadController(this._prefs, this._userId)
+    : super(_userId == null ? const {} : _prefs.readAnnouncementIds(_userId));
+
+  final AppPreferences _prefs;
+  final String? _userId;
+
+  Future<void> markRead(String announcementId) async {
+    final userId = _userId;
+    if (userId == null ||
+        announcementId.isEmpty ||
+        state.contains(announcementId)) {
+      return;
+    }
+    final next = {...state, announcementId};
+    state = next;
+    await _prefs.setReadAnnouncementIds(userId, next);
+  }
+}
+
+final announcementReadIdsProvider =
+    StateNotifierProvider<AnnouncementReadController, Set<String>>((ref) {
+      final userId = ref.watch(currentAuthSessionProvider).userId;
+      return AnnouncementReadController(
+        ref.watch(appPreferencesProvider),
+        userId,
+      );
     });
 
 /// Drops the announcement caches when an admin creates, edits, or deletes

@@ -2759,10 +2759,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get eventPendingApprovalLabel => 'بانتظار الموافقة';
 
   @override
-  String get homeAnnouncementsBanner => 'إعلانات من C2C 📣';
+  String get homeAnnouncementsBanner => 'حتلنات من C2C 📣';
 
   @override
-  String get announcementsTitle => 'إعلانات من C2C';
+  String get announcementsTitle => 'حتلنات من C2C';
 
   @override
   String get announcementsEmpty => 'لا توجد إعلانات بعد.';

@@ -1,0 +1,161 @@
+import 'entities/champions_announcement.dart';
+import 'entities/leaderboard_entry.dart';
+import 'entities/my_monthly_rank.dart';
+
+/// Staff accounts that also use the student app. They stay visible everywhere
+/// else; Monthly Champions is the student ranking, so these accounts are
+/// omitted from that board only.
+const hiddenMonthlyChampionIds = <String>{
+  // Admin account.
+  '10e4673c-4c62-41ac-b5aa-c6e15819b332',
+  // Student account for the same person.
+  'c8b6004d-782c-431c-b717-6dbde75a6bc6',
+};
+
+const _hiddenMonthlyChampionNames = <String>{
+  'nisrin ghouti',
+  'nesrin gouti',
+  'nesrin ghouti',
+  'nisrin gouti',
+};
+
+bool isHiddenMonthlyChampion({
+  required String userId,
+  required String fullName,
+}) {
+  if (hiddenMonthlyChampionIds.contains(userId)) return true;
+  return _hiddenMonthlyChampionNames.contains(_normalizeName(fullName));
+}
+
+/// Drops hidden accounts and closes the rank gap they leave, so the board
+/// still reads 1, 2, 3. Tied ranks among the people who remain stay tied.
+List<LeaderboardEntry> leaderboardWithoutHiddenStaff(
+  List<LeaderboardEntry> entries,
+) {
+  final hiddenRanks = [
+    for (final entry in entries)
+      if (isHiddenMonthlyChampion(
+        userId: entry.userId,
+        fullName: entry.fullName,
+      ))
+        entry.rank,
+  ];
+  if (hiddenRanks.isEmpty) return entries;
+  return [
+    for (final entry in entries)
+      if (!isHiddenMonthlyChampion(
+        userId: entry.userId,
+        fullName: entry.fullName,
+      ))
+        LeaderboardEntry(
+          userId: entry.userId,
+          fullName: entry.fullName,
+          avatarHue: entry.avatarHue,
+          avatarUrl: entry.avatarUrl,
+          points: entry.points,
+          rank: rankAfterHiding(entry.rank, hiddenRanks),
+        ),
+  ];
+}
+
+/// Shifts the viewer's own rank by the same gap, and replaces a "person
+/// above you" line that would have named a hidden account.
+MyMonthlyRank myRankWithoutHiddenStaff(
+  MyMonthlyRank rank,
+  List<LeaderboardEntry> raw,
+) {
+  if (rank.status != MyMonthlyRankStatus.ranked || rank.rank == null) {
+    return rank;
+  }
+  final hidden = [
+    for (final entry in raw)
+      if (isHiddenMonthlyChampion(
+        userId: entry.userId,
+        fullName: entry.fullName,
+      ))
+        entry,
+  ];
+  if (hidden.isEmpty) return rank;
+
+  final shift = hidden.where((entry) => entry.rank < rank.rank!).length;
+  final aboveName = rank.aboveName;
+  final aboveIsHidden =
+      aboveName != null &&
+      raw.any(
+        (entry) =>
+            _normalizeName(entry.fullName) == _normalizeName(aboveName) &&
+            isHiddenMonthlyChampion(
+              userId: entry.userId,
+              fullName: entry.fullName,
+            ),
+      );
+
+  LeaderboardEntry? above;
+  if (aboveIsHidden) {
+    for (final entry in raw) {
+      if (isHiddenMonthlyChampion(
+        userId: entry.userId,
+        fullName: entry.fullName,
+      )) {
+        continue;
+      }
+      if (entry.rank >= rank.rank!) continue;
+      if (above == null || entry.rank > above.rank) above = entry;
+    }
+  }
+
+  final points = rank.points;
+  return MyMonthlyRank(
+    status: rank.status,
+    rank: rank.rank! - shift,
+    points: points,
+    aboveName: aboveIsHidden ? above?.fullName : aboveName,
+    gap: aboveIsHidden
+        ? (above == null || points == null ? null : above.points - points)
+        : rank.gap,
+  );
+}
+
+/// Same omission for last month's public top-3 popup. Prize amounts stay on
+/// the person who earned them; only the displayed place closes up.
+List<ChampionResult> championResultsWithoutHiddenStaff(
+  List<ChampionResult> results,
+) {
+  final hiddenRanks = [
+    for (final result in results)
+      if (isHiddenMonthlyChampion(
+        userId: result.userId,
+        fullName: result.fullName,
+      ))
+        result.rank,
+  ];
+  if (hiddenRanks.isEmpty) return results;
+  return [
+    for (final result in results)
+      if (!isHiddenMonthlyChampion(
+        userId: result.userId,
+        fullName: result.fullName,
+      ))
+        ChampionResult(
+          rank: rankAfterHiding(result.rank, hiddenRanks),
+          userId: result.userId,
+          fullName: result.fullName,
+          avatarHue: result.avatarHue,
+          avatarUrl: result.avatarUrl,
+          points: result.points,
+          bonus: result.bonus,
+        ),
+  ];
+}
+
+int rankAfterHiding(int rank, Iterable<int> hiddenRanks) {
+  var shift = 0;
+  for (final hidden in hiddenRanks) {
+    if (hidden < rank) shift++;
+  }
+  final next = rank - shift;
+  return next < 1 ? 1 : next;
+}
+
+String _normalizeName(String name) =>
+    name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');

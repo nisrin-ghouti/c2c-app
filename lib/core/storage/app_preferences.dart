@@ -175,9 +175,7 @@ class AppPreferences {
     required String kind,
     required String eventDay,
   }) =>
-      _prefs.getBool(
-        _reminderPopupKey(userId, eventId, kind, eventDay),
-      ) ??
+      _prefs.getBool(_reminderPopupKey(userId, eventId, kind, eventDay)) ??
       false;
 
   Future<void> setShownReminderPopup({
@@ -219,4 +217,19 @@ class AppPreferences {
     String kind,
     String eventDay,
   ) => 'app.reminder_popup.$userId.$eventId.$kind.$eventDay';
+
+  /// Announcement ids this account has opened. Local to the device: the
+  /// server has no per-student read row, and the list only needs the color
+  /// to survive a restart on this phone.
+  Set<String> readAnnouncementIds(String userId) {
+    return _prefs.getStringList(_readAnnouncementsKey(userId))?.toSet() ??
+        const {};
+  }
+
+  Future<void> setReadAnnouncementIds(String userId, Set<String> ids) {
+    return _prefs.setStringList(_readAnnouncementsKey(userId), ids.toList());
+  }
+
+  String _readAnnouncementsKey(String userId) =>
+      'app.read_announcements.$userId';
 }
