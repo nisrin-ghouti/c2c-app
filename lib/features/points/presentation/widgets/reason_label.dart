@@ -11,6 +11,8 @@ String reasonLabel(AppLocalizations l10n, String reason) {
     'meeting_repeat' => l10n.reasonMeetingRepeat,
     'group_meeting' => l10n.reasonGroupMeeting,
     'monthly_prize' => l10n.reasonMonthlyPrize,
+    // Live finalize_month awards use monthly_bonus; older rows used monthly_prize.
+    'monthly_bonus' => l10n.reasonMonthlyPrize,
     'benefit_redeem' => l10n.reasonBenefitRedeem,
     _ => l10n.reasonGeneric,
   };
