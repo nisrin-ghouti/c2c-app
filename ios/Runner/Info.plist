@@ -55,6 +55,8 @@
 		<false/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>C2C uses your location while the app is open to show the attendance confirmation when you are at the event.</string>
+		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+		<string>C2C uses your location while the app is open to show the attendance confirmation when you are at the event.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>C2C uses the camera to scan meeting QR codes when you connect with another student.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
