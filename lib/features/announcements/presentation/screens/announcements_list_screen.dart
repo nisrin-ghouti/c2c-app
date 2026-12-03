@@ -131,7 +131,9 @@ class _AnnouncementCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      announcement.title,
+                      announcement.localizedTitle(
+                        Localizations.localeOf(context).languageCode,
+                      ),
                       style: TextStyle(
                         fontWeight: unread ? FontWeight.w800 : FontWeight.w600,
                         fontSize: 15,

@@ -207,6 +207,7 @@ class ProgramDetailScreen extends ConsumerWidget {
                             session.startsAt,
                             session.endsAt,
                           ),
+                          hasEnded: attendanceAlreadyEnded(session.endsAt),
                           latitude: session.latitude,
                           longitude: session.longitude,
                         ),

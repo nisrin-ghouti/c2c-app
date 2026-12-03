@@ -973,6 +973,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'אפשר לאשר נוכחות מתחילת האירוע ועד סופו.';
 
   @override
+  String get attendanceConfirmNotStarted =>
+      'האירוע עדיין לא התחיל — אנא המתינו.';
+
+  @override
   String get attendanceConfirmError => 'לא ניתן היה לאשר את הנוכחות.';
 
   @override

@@ -1900,6 +1900,12 @@ abstract class AppLocalizations {
   /// **'You can confirm attendance from the start of the event until it ends.'**
   String get attendanceConfirmNotOpen;
 
+  /// No description provided for @attendanceConfirmNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The event has not started yet — please wait.'**
+  String get attendanceConfirmNotStarted;
+
   /// No description provided for @attendanceConfirmError.
   ///
   /// In en, this message translates to:

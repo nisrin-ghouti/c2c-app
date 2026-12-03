@@ -15,7 +15,7 @@ import 'attendance_position.dart';
 /// so opening the app during the event still raises the alert.
 ///
 /// An event with a map pin is different: the alert is shown only while the
-/// app is open during the event and the student is within 100 meters.
+/// app is open during the event and the student is within 300 meters.
 /// A typed address with no pin is unchanged.
 ///
 /// Failures leave whatever was already scheduled. Signing out clears them.

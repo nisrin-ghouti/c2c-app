@@ -10,6 +10,7 @@ import '../../domain/entities/event_action_result.dart';
 import '../../domain/entities/event_cancel_result.dart';
 import '../../domain/entities/event_scan_result.dart';
 import '../../domain/usecases/attendance_place.dart';
+import '../../domain/usecases/attendance_window.dart';
 import '../attendance_position.dart';
 import '../attendance_prompts.dart';
 import '../providers/events_providers.dart';
@@ -94,6 +95,8 @@ class EventActionsController extends StateNotifier<Set<String>> {
     try {
       final blocked = await _outsidePinnedPlace(eventId, sessionId);
       if (blocked != null) return blocked;
+      final timing = await _outsideConfirmWindow(eventId, sessionId);
+      if (timing != null) return timing;
       final result = await _ref.read(confirmOwnAttendanceProvider)(
         eventId,
         sessionId: sessionId,
@@ -146,6 +149,38 @@ class EventActionsController extends StateNotifier<Set<String>> {
       pinLongitude: longitude!,
     )) {
       return const EventScanResult(status: EventScanStatus.tooFar);
+    }
+    return null;
+  }
+
+  /// Null while the confirm window is open. Before start asks the student to
+  /// wait; after end reuses the closed-window status the server would return.
+  Future<EventScanResult?> _outsideConfirmWindow(
+    String eventId,
+    String? sessionId,
+  ) async {
+    final events = _ref.read(eventsRepositoryProvider);
+    DateTime? startsAt;
+    DateTime? endsAt;
+    if (sessionId != null) {
+      final sessions = await events.getEventSessions(eventId);
+      for (final session in sessions) {
+        if (session.id != sessionId) continue;
+        startsAt = session.startsAt;
+        endsAt = session.endsAt;
+        break;
+      }
+    } else {
+      final event = await events.getEventById(eventId);
+      startsAt = event?.startsAt;
+      endsAt = event?.endsAt;
+    }
+    if (startsAt == null || endsAt == null) return null;
+    if (attendanceNotStartedYet(startsAt)) {
+      return const EventScanResult(status: EventScanStatus.notStarted);
+    }
+    if (attendanceAlreadyEnded(endsAt)) {
+      return const EventScanResult(status: EventScanStatus.notOpen);
     }
     return null;
   }

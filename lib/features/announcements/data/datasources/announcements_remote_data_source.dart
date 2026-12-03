@@ -11,7 +11,9 @@ class AnnouncementsRemoteDataSource {
   Future<List<Map<String, dynamic>>> listAnnouncements() async {
     final rows = await _client
         .from('announcements')
-        .select('id, title, published_at')
+        .select(
+          'id, title, title_en, title_he, title_ar, published_at',
+        )
         .order('published_at', ascending: false);
     return List<Map<String, dynamic>>.from(rows);
   }
@@ -20,7 +22,8 @@ class AnnouncementsRemoteDataSource {
     return _client
         .from('announcements')
         .select(
-          'id, title, body, published_at, '
+          'id, title, body, title_en, title_he, title_ar, '
+          'body_en, body_he, body_ar, published_at, '
           'announcement_media(id, media_type, url, sort_order)',
         )
         .eq('id', id)

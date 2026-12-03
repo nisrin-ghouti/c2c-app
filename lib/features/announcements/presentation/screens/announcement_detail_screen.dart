@@ -87,13 +87,15 @@ class _AnnouncementBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = detail.body.trim();
+    final language = Localizations.localeOf(context).languageCode;
+    final title = detail.localizedTitle(language);
+    final body = detail.localizedBody(language).trim();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Text(
-          detail.title,
+          title,
           style: const TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 22,

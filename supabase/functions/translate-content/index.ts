@@ -1,6 +1,6 @@
-// Auto-fills the English/Arabic/Hebrew translation columns on an event or
-// benefit using the Google Cloud Translation API, right after the admin
-// panel creates/updates one.
+// Auto-fills the English/Arabic/Hebrew translation columns on an event,
+// benefit, or announcement using the Google Cloud Translation API, right
+// after the admin panel creates/updates one.
 //
 // Two modes, chosen by the caller's `mode` field:
 //
@@ -106,6 +106,10 @@ const FIELD_GROUPS: Record<string, [string, Record<TargetLang, string>][]> = {
       { en: "business_description_en", ar: "business_description_ar", he: "business_description_he" },
     ],
     ["how_to_redeem", { en: "how_to_redeem_en", ar: "how_to_redeem_ar", he: "how_to_redeem_he" }],
+  ],
+  announcements: [
+    ["title", { en: "title_en", ar: "title_ar", he: "title_he" }],
+    ["body", { en: "body_en", ar: "body_ar", he: "body_he" }],
   ],
 };
 
@@ -271,7 +275,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null);
     const table = body?.table;
     const id = body?.id;
-    if (table !== "events" && table !== "benefits") {
+    if (table !== "events" && table !== "benefits" && table !== "announcements") {
       return jsonResponse({ error: "invalid_table" }, 400);
     }
     if (!id) {

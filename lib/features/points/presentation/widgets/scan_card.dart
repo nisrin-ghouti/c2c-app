@@ -106,6 +106,7 @@ class _ScanCardState extends ConsumerState<ScanCard>
         EventScanStatus.notAccepted => l10n.eventScanErrorNotAccepted,
         EventScanStatus.invalid ||
         EventScanStatus.notOpen ||
+        EventScanStatus.notStarted ||
         EventScanStatus.tooFar ||
         EventScanStatus.locationUnavailable => l10n.eventScanErrorInvalid,
         EventScanStatus.confirmed => null,

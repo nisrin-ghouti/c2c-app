@@ -24,6 +24,9 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
     return AnnouncementSummary(
       id: row['id'] as String,
       title: row['title'] as String? ?? '',
+      titleEn: row['title_en'] as String?,
+      titleHe: row['title_he'] as String?,
+      titleAr: row['title_ar'] as String?,
       publishedAt: DateTime.parse(row['published_at'] as String),
     );
   }
@@ -38,6 +41,12 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
       id: row['id'] as String,
       title: row['title'] as String? ?? '',
       body: row['body'] as String? ?? '',
+      titleEn: row['title_en'] as String?,
+      titleHe: row['title_he'] as String?,
+      titleAr: row['title_ar'] as String?,
+      bodyEn: row['body_en'] as String?,
+      bodyHe: row['body_he'] as String?,
+      bodyAr: row['body_ar'] as String?,
       publishedAt: DateTime.parse(row['published_at'] as String),
       media: media,
     );

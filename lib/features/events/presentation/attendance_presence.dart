@@ -20,17 +20,21 @@ final atPinnedPlaceProvider = FutureProvider.autoDispose
       );
     });
 
-/// The confirm button is on only during the event, and only at the pin
-/// when one was saved. A typed address with no pin has nothing to measure,
-/// so the time window alone decides.
+/// Whether the Confirm attendance control should be on screen.
+///
+/// After the event ends it stays hidden. With a map pin, it shows while the
+/// student is near that pin — including before start, so a too-early tap can
+/// explain that they need to wait. A typed address with no pin has nothing to
+/// measure, so the live time window alone decides.
 bool confirmVisibleAtPlace(
   WidgetRef ref, {
   required bool windowOpen,
+  required bool hasEnded,
   required double? latitude,
   required double? longitude,
 }) {
-  if (!windowOpen) return false;
-  if (!hasAttendancePin(latitude, longitude)) return true;
+  if (hasEnded) return false;
+  if (!hasAttendancePin(latitude, longitude)) return windowOpen;
   return ref
           .watch(
             atPinnedPlaceProvider((

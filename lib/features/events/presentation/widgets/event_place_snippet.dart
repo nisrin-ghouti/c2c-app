@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
@@ -21,7 +19,7 @@ class EventPlaceSnippet extends StatelessWidget {
   final String? label;
   final String? caption;
 
-  /// Level or room, shown with the address and the map.
+  /// Level or room, shown under the address link.
   final String? detail;
   final double? latitude;
   final double? longitude;
@@ -59,64 +57,7 @@ class EventPlaceSnippet extends StatelessWidget {
           const SizedBox(height: 6),
           Text(room, style: const TextStyle(height: 1.3)),
         ],
-        if (_hasPin) ...[
-          const SizedBox(height: 10),
-          _PlaceMap(latitude: latitude!, longitude: longitude!),
-        ],
       ],
-    );
-  }
-}
-
-class _PlaceMap extends StatelessWidget {
-  const _PlaceMap({required this.latitude, required this.longitude});
-
-  final double latitude;
-  final double longitude;
-
-  @override
-  Widget build(BuildContext context) {
-    final point = LatLng(latitude, longitude);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        height: 160,
-        width: double.infinity,
-        child: FlutterMap(
-          key: ValueKey('$latitude,$longitude'),
-          options: MapOptions(
-            initialCenter: point,
-            initialZoom: 16,
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.none,
-            ),
-          ),
-          children: [
-            TileLayer(
-              urlTemplate:
-                  'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
-              subdomains: const ['a', 'b', 'c'],
-              userAgentPackageName: 'com.c2c.connecttocollect',
-            ),
-            MarkerLayer(
-              markers: [
-                Marker(
-                  point: point,
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.topCenter,
-                  child: const Icon(
-                    Icons.location_on,
-                    color: AppColors.primaryStrong,
-                    size: 36,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

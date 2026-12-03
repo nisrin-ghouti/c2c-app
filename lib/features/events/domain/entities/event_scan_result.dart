@@ -14,6 +14,10 @@ enum EventScanStatus {
   /// or it has already ended.
   notOpen,
 
+  /// The student is ready to confirm, but the event or session has not
+  /// started yet.
+  notStarted,
+
   /// The event has a map pin and the student is farther than the radius.
   tooFar,
 
