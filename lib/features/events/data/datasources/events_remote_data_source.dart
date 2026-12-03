@@ -34,7 +34,8 @@ class EventsRemoteDataSource {
       'title_ar, title_he, description_ar, description_he, '
       'location_ar, location_he, organizer_name_ar, organizer_name_he, '
       'organizer_description_ar, organizer_description_he, '
-      'title_en, description_en, location_en, organizer_name_en, organizer_description_en';
+      'title_en, description_en, location_en, organizer_name_en, organizer_description_en, '
+      'location_detail_en, location_detail_he, location_detail_ar';
 
   /// The browsable list: approved events that haven't finished yet,
   /// soonest-starting first.
@@ -274,7 +275,8 @@ class EventsRemoteDataSource {
         .select(
           'id, event_id, title, starts_at, ends_at, location, latitude, longitude, location_detail, qr_enabled, '
           'title_en, title_ar, title_he, '
-          'location_en, location_ar, location_he',
+          'location_en, location_ar, location_he, '
+          'location_detail_en, location_detail_ar, location_detail_he',
         )
         .eq('event_id', eventId)
         // ascending: true is REQUIRED, not decorative. postgrest-dart's

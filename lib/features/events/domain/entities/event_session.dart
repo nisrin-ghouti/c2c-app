@@ -24,6 +24,9 @@ class EventSession {
     this.locationEn,
     this.locationAr,
     this.locationHe,
+    this.locationDetailEn,
+    this.locationDetailAr,
+    this.locationDetailHe,
   });
 
   final String id;
@@ -50,6 +53,9 @@ class EventSession {
   final String? locationEn;
   final String? locationAr;
   final String? locationHe;
+  final String? locationDetailEn;
+  final String? locationDetailAr;
+  final String? locationDetailHe;
 
   /// The session title for [languageCode], falling back to the canonical text
   /// and then the other locales, so a missing translation never renders blank.
@@ -59,6 +65,15 @@ class EventSession {
   /// Same fallback rule as [localizedTitle], for the session's venue text.
   String? localizedLocation(String languageCode) =>
       _localize(languageCode, location, locationEn, locationAr, locationHe);
+
+  /// Same fallback rule as [localizedTitle], for hall / level / room.
+  String? localizedLocationDetail(String languageCode) => _localize(
+    languageCode,
+    locationDetail,
+    locationDetailEn,
+    locationDetailAr,
+    locationDetailHe,
+  );
 
   static String? _localize(
     String languageCode,
@@ -100,6 +115,9 @@ class EventSession {
       locationEn: locationEn,
       locationAr: locationAr,
       locationHe: locationHe,
+      locationDetailEn: locationDetailEn,
+      locationDetailAr: locationDetailAr,
+      locationDetailHe: locationDetailHe,
     );
   }
 }

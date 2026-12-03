@@ -249,7 +249,7 @@ class _SessionRow extends StatelessWidget {
     final sessionTitle = session.localizedTitle(languageCode);
     final sessionLocation = [
       session.localizedLocation(languageCode)?.trim(),
-      session.locationDetail?.trim(),
+      session.localizedLocationDetail(languageCode)?.trim(),
     ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
 
     return Container(

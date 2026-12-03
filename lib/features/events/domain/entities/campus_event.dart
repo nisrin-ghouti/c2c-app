@@ -49,6 +49,9 @@ class CampusEvent {
     this.locationEn,
     this.locationAr,
     this.locationHe,
+    this.locationDetailEn,
+    this.locationDetailAr,
+    this.locationDetailHe,
     this.organizerNameEn,
     this.organizerNameAr,
     this.organizerNameHe,
@@ -166,6 +169,9 @@ class CampusEvent {
   final String? locationEn;
   final String? locationAr;
   final String? locationHe;
+  final String? locationDetailEn;
+  final String? locationDetailAr;
+  final String? locationDetailHe;
   final String? organizerNameEn;
   final String? organizerNameAr;
   final String? organizerNameHe;
@@ -212,6 +218,15 @@ class CampusEvent {
   /// Same fallback rule as [localizedTitle], for the venue/address text.
   String? localizedLocation(String languageCode) =>
       _localize(languageCode, location, locationEn, locationAr, locationHe);
+
+  /// Same fallback rule as [localizedTitle], for hall / level / room.
+  String? localizedLocationDetail(String languageCode) => _localize(
+    languageCode,
+    locationDetail,
+    locationDetailEn,
+    locationDetailAr,
+    locationDetailHe,
+  );
 
   /// Same fallback rule as [localizedTitle], for the organizer's display name.
   String? localizedOrganizerName(String languageCode) => _localize(
@@ -276,6 +291,9 @@ class CampusEvent {
       locationEn: locationEn,
       locationAr: locationAr,
       locationHe: locationHe,
+      locationDetailEn: locationDetailEn,
+      locationDetailAr: locationDetailAr,
+      locationDetailHe: locationDetailHe,
       organizerNameEn: organizerNameEn,
       organizerNameAr: organizerNameAr,
       organizerNameHe: organizerNameHe,

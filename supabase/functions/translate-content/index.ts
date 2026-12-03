@@ -71,6 +71,10 @@ const FIELD_GROUPS: Record<string, [string, Record<TargetLang, string>][]> = {
     ["title", { en: "title_en", ar: "title_ar", he: "title_he" }],
     ["description", { en: "description_en", ar: "description_ar", he: "description_he" }],
     ["location", { en: "location_en", ar: "location_ar", he: "location_he" }],
+    [
+      "location_detail",
+      { en: "location_detail_en", ar: "location_detail_ar", he: "location_detail_he" },
+    ],
     ["organizer_name", { en: "organizer_name_en", ar: "organizer_name_ar", he: "organizer_name_he" }],
     [
       "organizer_description",
@@ -84,6 +88,10 @@ const FIELD_GROUPS: Record<string, [string, Record<TargetLang, string>][]> = {
   event_sessions: [
     ["title", { en: "title_en", ar: "title_ar", he: "title_he" }],
     ["location", { en: "location_en", ar: "location_ar", he: "location_he" }],
+    [
+      "location_detail",
+      { en: "location_detail_en", ar: "location_detail_ar", he: "location_detail_he" },
+    ],
   ],
   benefits: [
     ["title", { en: "title_en", ar: "title_ar", he: "title_he" }],

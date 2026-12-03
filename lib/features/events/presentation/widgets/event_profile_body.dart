@@ -76,7 +76,8 @@ class EventProfileBody extends ConsumerWidget {
         ? programPlaceSnippets(sessions, languageCode)
         : const <EventPlaceSnippet>[];
     final hasEventPin = event.latitude != null && event.longitude != null;
-    final hasLocationDetail = event.locationDetail?.trim().isNotEmpty == true;
+    final locationDetail = event.localizedLocationDetail(languageCode);
+    final hasLocationDetail = locationDetail?.trim().isNotEmpty == true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +176,7 @@ class EventProfileBody extends ConsumerWidget {
             icon: Icons.location_on_outlined,
             child: EventPlaceSnippet(
               label: location,
-              detail: event.locationDetail,
+              detail: locationDetail,
               latitude: event.latitude,
               longitude: event.longitude,
             ),
@@ -469,7 +470,7 @@ class _SessionAttendance extends StatelessWidget {
 /// A session's venue in [languageCode], or an em dash when it has none.
 String _sessionLocation(EventSession session, String languageCode) {
   final value = session.localizedLocation(languageCode)?.trim();
-  final room = session.locationDetail?.trim();
+  final room = session.localizedLocationDetail(languageCode)?.trim();
   final parts = <String>[
     if (value != null && value.isNotEmpty) value,
     if (room != null && room.isNotEmpty) room,

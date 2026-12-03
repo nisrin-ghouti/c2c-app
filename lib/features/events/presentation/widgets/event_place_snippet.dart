@@ -212,7 +212,7 @@ List<EventPlaceSnippet> programPlaceSnippets(
       labels[key] = location == null || location.isEmpty ? null : location;
       rooms[key] = [];
     }
-    final room = session.locationDetail?.trim();
+    final room = session.localizedLocationDetail(language)?.trim();
     if (room != null && room.isNotEmpty && !rooms[key]!.contains(room)) {
       rooms[key]!.add(room);
     }

@@ -231,6 +231,9 @@ class EventsRepositoryImpl implements EventsRepository {
         locationEn: row['location_en'] as String?,
         locationAr: row['location_ar'] as String?,
         locationHe: row['location_he'] as String?,
+        locationDetailEn: row['location_detail_en'] as String?,
+        locationDetailAr: row['location_detail_ar'] as String?,
+        locationDetailHe: row['location_detail_he'] as String?,
       );
     }).toList();
   }
@@ -467,6 +470,9 @@ class EventsRepositoryImpl implements EventsRepository {
       locationEn: row['location_en'] as String?,
       locationAr: row['location_ar'] as String?,
       locationHe: row['location_he'] as String?,
+      locationDetailEn: row['location_detail_en'] as String?,
+      locationDetailAr: row['location_detail_ar'] as String?,
+      locationDetailHe: row['location_detail_he'] as String?,
       organizerNameEn: row['organizer_name_en'] as String?,
       organizerNameAr: row['organizer_name_ar'] as String?,
       organizerNameHe: row['organizer_name_he'] as String?,
