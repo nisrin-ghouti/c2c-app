@@ -73,7 +73,9 @@ class MonthlyChampionsContent extends ConsumerWidget {
           );
         }
 
-        final top3 = leaderboard.take(3).toList();
+        // A reset month lists every student at 0. The podium is only for
+        // people who have actually scored, so a tie at zero is not a podium.
+        final top3 = leaderboard.where((e) => e.points > 0).take(3).toList();
         final LeaderboardEntry? viewerEntry = data.leaderboard
             .cast<LeaderboardEntry?>()
             .firstWhere((e) => e!.userId == viewerId, orElse: () => null);

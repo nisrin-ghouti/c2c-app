@@ -25,7 +25,9 @@ class MonthlyChampionsData {
 
 final monthlyChampionsDataProvider =
     FutureProvider.autoDispose<MonthlyChampionsData>((ref) async {
-      final leaderboard = await ref.watch(getMonthlyLeaderboardProvider)();
+      final leaderboard = await ref.watch(getMonthlyLeaderboardProvider)(
+        limit: 500,
+      );
       final myRank = await ref.watch(getMyMonthlyRankProvider)();
       return MonthlyChampionsData(leaderboard: leaderboard, myRank: myRank);
     });

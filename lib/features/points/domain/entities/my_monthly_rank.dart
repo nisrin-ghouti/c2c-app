@@ -4,7 +4,7 @@ enum MyMonthlyRankStatus {
   /// The viewer has a rank this month.
   ranked,
 
-  /// The viewer hasn't earned any points this month yet.
+  /// The viewer is not on the student board (signed out, or not a student).
   unranked,
 }
 
