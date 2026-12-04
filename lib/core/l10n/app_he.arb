@@ -884,7 +884,7 @@
   "announcementsLoadError": "לא ניתן לטעון את ההודעות.",
   "announcementsNotFound": "ההודעה הזו אינה זמינה יותר.",
   "announcementsVideoError": "לא ניתן להפעיל את הסרטון.",
-  "notificationAnnouncementPublished": "הודעה חדשה: {title}",
+  "notificationAnnouncementPublished": "עדכון: {title}",
   "@notificationAnnouncementPublished": {
     "placeholders": {
       "title": {
@@ -892,5 +892,5 @@
       }
     }
   },
-  "notificationAnnouncementPublishedGeneric": "הודעה חדשה מ־C2C"
+  "notificationAnnouncementPublishedGeneric": "עדכון"
 }

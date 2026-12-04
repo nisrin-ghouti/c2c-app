@@ -1310,7 +1310,7 @@
   "announcementsLoadError": "Couldn't load announcements.",
   "announcementsNotFound": "This announcement is no longer available.",
   "announcementsVideoError": "Couldn't play this video.",
-  "notificationAnnouncementPublished": "New announcement: {title}",
+  "notificationAnnouncementPublished": "Update: {title}",
   "@notificationAnnouncementPublished": {
     "placeholders": {
       "title": {
@@ -1318,5 +1318,5 @@
       }
     }
   },
-  "notificationAnnouncementPublishedGeneric": "A new announcement from C2C"
+  "notificationAnnouncementPublishedGeneric": "Update"
 }

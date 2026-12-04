@@ -2815,10 +2815,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationAnnouncementPublished(String title) {
-    return 'New announcement: $title';
+    return 'Update: $title';
   }
 
   @override
-  String get notificationAnnouncementPublishedGeneric =>
-      'A new announcement from C2C';
+  String get notificationAnnouncementPublishedGeneric => 'Update';
 }

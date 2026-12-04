@@ -884,7 +884,7 @@
   "announcementsLoadError": "تعذّر تحميل الإعلانات.",
   "announcementsNotFound": "هذا الإعلان لم يعد متاحًا.",
   "announcementsVideoError": "تعذّر تشغيل الفيديو.",
-  "notificationAnnouncementPublished": "إعلان جديد: {title}",
+  "notificationAnnouncementPublished": "تحديث: {title}",
   "@notificationAnnouncementPublished": {
     "placeholders": {
       "title": {
@@ -892,5 +892,5 @@
       }
     }
   },
-  "notificationAnnouncementPublishedGeneric": "إعلان جديد من C2C"
+  "notificationAnnouncementPublishedGeneric": "تحديث"
 }

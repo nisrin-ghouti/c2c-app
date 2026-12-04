@@ -5119,13 +5119,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationAnnouncementPublished.
   ///
   /// In en, this message translates to:
-  /// **'New announcement: {title}'**
+  /// **'Update: {title}'**
   String notificationAnnouncementPublished(String title);
 
   /// No description provided for @notificationAnnouncementPublishedGeneric.
   ///
   /// In en, this message translates to:
-  /// **'A new announcement from C2C'**
+  /// **'Update'**
   String get notificationAnnouncementPublishedGeneric;
 }
 

@@ -2773,9 +2773,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String notificationAnnouncementPublished(String title) {
-    return 'הודעה חדשה: $title';
+    return 'עדכון: $title';
   }
 
   @override
-  String get notificationAnnouncementPublishedGeneric => 'הודעה חדשה מ־C2C';
+  String get notificationAnnouncementPublishedGeneric => 'עדכון';
 }
