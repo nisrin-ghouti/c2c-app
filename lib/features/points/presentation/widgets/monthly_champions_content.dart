@@ -8,6 +8,8 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
 import '../../../onboarding/presentation/widgets/contextual_showcase.dart';
+import '../../../profile/presentation/providers/profile_providers.dart'
+    show myProfileProvider;
 import '../../domain/entities/leaderboard_entry.dart';
 import '../../domain/entities/my_monthly_rank.dart';
 import '../../domain/hidden_monthly_champions.dart';
@@ -43,6 +45,7 @@ class MonthlyChampionsContent extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final dataAsync = ref.watch(monthlyChampionsDataProvider);
     final viewerId = ref.watch(currentAuthSessionProvider).userId ?? '';
+    final profile = ref.watch(myProfileProvider).valueOrNull;
 
     return dataAsync.when(
       loading: () => _guideWrap(
@@ -59,9 +62,21 @@ class MonthlyChampionsContent extends ConsumerWidget {
       data: (data) {
         final leaderboard = leaderboardWithoutHiddenStaff(data.leaderboard);
         final viewerIndex = leaderboard.indexWhere((e) => e.userId == viewerId);
-        // The card uses the same 1, 2, 3… numbers as the rank column, including
-        // a student who is still at zero.
-        final MyMonthlyRank myRank = viewerIndex >= 0
+        final LeaderboardEntry? rawViewer = data.leaderboard
+            .cast<LeaderboardEntry?>()
+            .firstWhere((e) => e!.userId == viewerId, orElse: () => null);
+        final viewerIsHidden = isHiddenMonthlyChampion(
+          userId: viewerId,
+          fullName: rawViewer?.fullName ?? '',
+        );
+        // A hidden account may see her own score. She is not given a
+        // championship place, and she stays off the public list and podium.
+        final MyMonthlyRank myRank = viewerIsHidden
+            ? MyMonthlyRank(
+                status: MyMonthlyRankStatus.ranked,
+                points: data.myRank.points ?? rawViewer?.points ?? 0,
+              )
+            : viewerIndex >= 0
             ? MyMonthlyRank(
                 status: MyMonthlyRankStatus.ranked,
                 rank: leaderboard[viewerIndex].rank,
@@ -95,16 +110,7 @@ class MonthlyChampionsContent extends ConsumerWidget {
         final top3 = leaderboard.where((e) => e.points > 0).take(3).toList();
         final LeaderboardEntry? viewerEntry = viewerIndex >= 0
             ? leaderboard[viewerIndex]
-            : data.leaderboard
-                  .cast<LeaderboardEntry?>()
-                  .firstWhere((e) => e!.userId == viewerId, orElse: () => null);
-        // The personal rank card is part of this screen. A hidden account
-        // must not show up there either, including when that person is the
-        // one looking.
-        final viewerIsHidden = isHiddenMonthlyChampion(
-          userId: viewerId,
-          fullName: viewerEntry?.fullName ?? '',
-        );
+            : rawViewer;
 
         final showChampionsDemo =
             !viewerIsHidden &&
@@ -118,23 +124,21 @@ class MonthlyChampionsContent extends ConsumerWidget {
           );
         }
 
-        final Widget? myRankCard = viewerIsHidden
-            ? null
-            : showChampionsDemo
+        final Widget myRankCard = showChampionsDemo
             ? ContextualShowcase(
                 showcaseKey: _rankCardShowcaseKey,
                 title: l10n.demoChampionsTitle,
                 description: l10n.demoChampionsMessage,
                 child: MyRankCard(
                   myRank: myRank,
-                  myName: viewerEntry?.fullName ?? '',
-                  myAvatarHue: viewerEntry?.avatarHue ?? 220,
+                  myName: viewerEntry?.fullName ?? profile?.fullName ?? '',
+                  myAvatarHue: viewerEntry?.avatarHue ?? profile?.avatarHue ?? 220,
                 ),
               )
             : MyRankCard(
                 myRank: myRank,
-                myName: viewerEntry?.fullName ?? '',
-                myAvatarHue: viewerEntry?.avatarHue ?? 220,
+                myName: viewerEntry?.fullName ?? profile?.fullName ?? '',
+                myAvatarHue: viewerEntry?.avatarHue ?? profile?.avatarHue ?? 220,
               );
         final podium = top3.isEmpty ? null : ChampionsPodium(top3: top3);
 
@@ -147,10 +151,7 @@ class MonthlyChampionsContent extends ConsumerWidget {
             // stacked on narrow phones so neither gets squeezed.
             LayoutBuilder(
               builder: (context, constraints) {
-                if (podium == null) {
-                  return myRankCard ?? const SizedBox.shrink();
-                }
-                if (myRankCard == null) return podium;
+                if (podium == null) return myRankCard;
                 if (constraints.maxWidth >= 480) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

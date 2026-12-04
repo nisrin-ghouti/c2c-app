@@ -17,6 +17,8 @@ const _hiddenMonthlyChampionNames = <String>{
   'nesrin gouti',
   'nesrin ghouti',
   'nisrin gouti',
+  'nisrin',
+  'nesrin',
 };
 
 bool isHiddenMonthlyChampion({
@@ -24,7 +26,11 @@ bool isHiddenMonthlyChampion({
   required String fullName,
 }) {
   if (hiddenMonthlyChampionIds.contains(userId)) return true;
-  return _hiddenMonthlyChampionNames.contains(_normalizeName(fullName));
+  final name = _normalizeName(fullName);
+  if (_hiddenMonthlyChampionNames.contains(name)) return true;
+  // "Nisrin ." and similar punctuation-only suffixes.
+  final letters = name.replaceAll(RegExp(r'[^a-z]'), '');
+  return letters == 'nisrin' || letters == 'nesrin';
 }
 
 /// Drops hidden accounts and numbers everyone who remains 1, 2, 3…
@@ -32,16 +38,21 @@ bool isHiddenMonthlyChampion({
 /// the following numbers. Name breaks a tie so the column never repeats a
 /// place. The podium, not this column, is what stays limited to scores above
 /// zero.
+///
+/// [keepUserId] stays in this numbering even when that account is hidden, so
+/// the signed-in student can still see their own rank and score.
 List<LeaderboardEntry> leaderboardWithoutHiddenStaff(
-  List<LeaderboardEntry> entries,
-) {
+  List<LeaderboardEntry> entries, {
+  String? keepUserId,
+}) {
   final visible =
       [
         for (final entry in entries)
-          if (!isHiddenMonthlyChampion(
-            userId: entry.userId,
-            fullName: entry.fullName,
-          ))
+          if (entry.userId == keepUserId ||
+              !isHiddenMonthlyChampion(
+                userId: entry.userId,
+                fullName: entry.fullName,
+              ))
             entry,
       ]..sort((a, b) {
         final byPoints = b.points.compareTo(a.points);

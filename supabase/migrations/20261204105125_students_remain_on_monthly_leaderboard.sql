@@ -8,6 +8,7 @@
 -- still at zero. Name breaks a tie so places are not shared. The app podium
 -- is the only surface limited to scores above zero.
 -- Month-end prizes still do not count.
+-- The admin account and the matching student account stay off this board.
 
 create or replace function public.get_my_monthly_rank()
 returns jsonb
@@ -59,6 +60,10 @@ begin
     where p.deleted_at is null
       and p.banned_at is null
       and public.has_role(p.id, 'student'::public.app_role)
+      and p.id not in (
+        '10e4673c-4c62-41ac-b5aa-c6e15819b332'::uuid,
+        'c8b6004d-782c-431c-b717-6dbde75a6bc6'::uuid
+      )
   ), ranked as (
     select
       user_id,
@@ -87,6 +92,10 @@ begin
     where p.deleted_at is null
       and p.banned_at is null
       and public.has_role(p.id, 'student'::public.app_role)
+      and p.id not in (
+        '10e4673c-4c62-41ac-b5aa-c6e15819b332'::uuid,
+        'c8b6004d-782c-431c-b717-6dbde75a6bc6'::uuid
+      )
   ), ranked as (
     select
       user_id,
@@ -142,6 +151,10 @@ as $function$
     where p.deleted_at is null
       and p.banned_at is null
       and public.has_role(p.id, 'student'::public.app_role)
+      and p.id not in (
+        '10e4673c-4c62-41ac-b5aa-c6e15819b332'::uuid,
+        'c8b6004d-782c-431c-b717-6dbde75a6bc6'::uuid
+      )
   ), ranked as (
     select
       s.user_id,

@@ -55,6 +55,48 @@ void main() {
     expect(board.map((e) => e.rank).toList(), [1, 2, 3, 4, 5]);
   });
 
+  test('admin display name Nisrin . stays off the public board', () {
+    final board = leaderboardWithoutHiddenStaff([
+      _entry(
+        id: '10e4673c-4c62-41ac-b5aa-c6e15819b332',
+        name: 'Nisrin .',
+        rank: 1,
+        points: 0,
+      ),
+      _entry(id: 'student-a', name: 'Alice', rank: 2, points: 0),
+    ]);
+
+    expect(board.map((e) => e.fullName).toList(), ['Alice']);
+    expect(board.single.rank, 1);
+  });
+
+  test('a hidden viewer stays off the public board and keeps a personal rank', () {
+    final raw = [
+      _entry(id: 'student-a', name: 'Alice', rank: 1, points: 0),
+      _entry(
+        id: 'c8b6004d-782c-431c-b717-6dbde75a6bc6',
+        name: 'Nisrin Ghouti',
+        rank: 1,
+        points: 0,
+      ),
+      _entry(id: 'student-b', name: 'Bob', rank: 1, points: 10),
+    ];
+
+    final publicBoard = leaderboardWithoutHiddenStaff(raw);
+    final personalBoard = leaderboardWithoutHiddenStaff(
+      raw,
+      keepUserId: 'c8b6004d-782c-431c-b717-6dbde75a6bc6',
+    );
+
+    expect(publicBoard.map((e) => e.fullName).toList(), ['Bob', 'Alice']);
+    expect(
+      personalBoard.map((e) => e.fullName).toList(),
+      ['Bob', 'Alice', 'Nisrin Ghouti'],
+    );
+    expect(personalBoard.last.rank, 3);
+    expect(personalBoard.last.points, 0);
+  });
+
   test(
     'a student below a hidden account moves up, and the gap names the next person',
     () {

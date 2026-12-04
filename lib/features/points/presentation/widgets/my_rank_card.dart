@@ -21,8 +21,14 @@ class MyRankCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final rank = myRank.rank;
+    final points = myRank.points ?? 0;
 
-    if (myRank.status == MyMonthlyRankStatus.unranked) {
+    // Rank null with a ranked status is a private score: the person can see
+    // My ranking, and they are not in the championship.
+    final privateScore =
+        rank == null && myRank.status == MyMonthlyRankStatus.ranked;
+    if (rank == null && !privateScore) {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -58,14 +64,16 @@ class MyRankCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Text(
-                '#${myRank.rank}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
+              if (rank != null) ...[
+                Text(
+                  '#$rank',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
               InitialsAvatar(
                 initials: initialsOf(myName),
                 hue: myAvatarHue,
@@ -91,7 +99,7 @@ class MyRankCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${myRank.points} ✨',
+                '$points ✨',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
@@ -99,7 +107,8 @@ class MyRankCard extends StatelessWidget {
               ),
             ],
           ),
-          if (myRank.aboveName != null &&
+          if (rank != null &&
+              myRank.aboveName != null &&
               myRank.gap != null &&
               myRank.gap! > 0) ...[
             const SizedBox(height: 10),
