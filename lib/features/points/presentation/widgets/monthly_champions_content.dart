@@ -9,6 +9,7 @@ import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
 import '../../../onboarding/presentation/widgets/contextual_showcase.dart';
 import '../../domain/entities/leaderboard_entry.dart';
+import '../../domain/entities/my_monthly_rank.dart';
 import '../../domain/hidden_monthly_champions.dart';
 import '../controllers/points_controller.dart';
 import 'champions_leaderboard_list.dart';
@@ -57,7 +58,23 @@ class MonthlyChampionsContent extends ConsumerWidget {
       ),
       data: (data) {
         final leaderboard = leaderboardWithoutHiddenStaff(data.leaderboard);
-        final myRank = myRankWithoutHiddenStaff(data.myRank, data.leaderboard);
+        final viewerIndex = leaderboard.indexWhere((e) => e.userId == viewerId);
+        // The card uses the same 1, 2, 3… numbers as the rank column, including
+        // a student who is still at zero.
+        final MyMonthlyRank myRank = viewerIndex >= 0
+            ? MyMonthlyRank(
+                status: MyMonthlyRankStatus.ranked,
+                rank: leaderboard[viewerIndex].rank,
+                points: leaderboard[viewerIndex].points,
+                aboveName: viewerIndex == 0
+                    ? null
+                    : leaderboard[viewerIndex - 1].fullName,
+                gap: viewerIndex == 0
+                    ? null
+                    : leaderboard[viewerIndex - 1].points -
+                          leaderboard[viewerIndex].points,
+              )
+            : myRankWithoutHiddenStaff(data.myRank, data.leaderboard);
         if (leaderboard.isEmpty) {
           return _guideWrap(
             l10n,
@@ -73,12 +90,14 @@ class MonthlyChampionsContent extends ConsumerWidget {
           );
         }
 
-        // A reset month lists every student at 0. The podium is only for
-        // people who have actually scored, so a tie at zero is not a podium.
+        // The podium is the championship: scores above zero only, highest
+        // first. The rank column below still numbers every student 1, 2, 3…
         final top3 = leaderboard.where((e) => e.points > 0).take(3).toList();
-        final LeaderboardEntry? viewerEntry = data.leaderboard
-            .cast<LeaderboardEntry?>()
-            .firstWhere((e) => e!.userId == viewerId, orElse: () => null);
+        final LeaderboardEntry? viewerEntry = viewerIndex >= 0
+            ? leaderboard[viewerIndex]
+            : data.leaderboard
+                  .cast<LeaderboardEntry?>()
+                  .firstWhere((e) => e!.userId == viewerId, orElse: () => null);
         // The personal rank card is part of this screen. A hidden account
         // must not show up there either, including when that person is the
         // one looking.

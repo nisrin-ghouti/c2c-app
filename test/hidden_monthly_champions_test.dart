@@ -36,6 +36,25 @@ void main() {
     expect(board.map((e) => e.rank).toList(), [1, 2]);
   });
 
+  test('ranks run 1, 2, 3 with the highest score first, including zeros', () {
+    final board = leaderboardWithoutHiddenStaff([
+      _entry(id: 'zero-b', name: 'Bea', rank: 1, points: 0),
+      _entry(id: 'mid', name: 'Cara', rank: 1, points: 12),
+      _entry(id: 'zero-a', name: 'Avi', rank: 1, points: 0),
+      _entry(id: 'top', name: 'Dana', rank: 1, points: 40),
+      _entry(id: 'tied', name: 'Eden', rank: 1, points: 40),
+    ]);
+
+    expect(board.map((e) => e.fullName).toList(), [
+      'Dana',
+      'Eden',
+      'Cara',
+      'Avi',
+      'Bea',
+    ]);
+    expect(board.map((e) => e.rank).toList(), [1, 2, 3, 4, 5]);
+  });
+
   test(
     'a student below a hidden account moves up, and the gap names the next person',
     () {

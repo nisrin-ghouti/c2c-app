@@ -27,34 +27,38 @@ bool isHiddenMonthlyChampion({
   return _hiddenMonthlyChampionNames.contains(_normalizeName(fullName));
 }
 
-/// Drops hidden accounts and closes the rank gap they leave, so the board
-/// still reads 1, 2, 3. Tied ranks among the people who remain stay tied.
+/// Drops hidden accounts and numbers everyone who remains 1, 2, 3…
+/// Highest score is 1, the next score is 2, and students still at zero keep
+/// the following numbers. Name breaks a tie so the column never repeats a
+/// place. The podium, not this column, is what stays limited to scores above
+/// zero.
 List<LeaderboardEntry> leaderboardWithoutHiddenStaff(
   List<LeaderboardEntry> entries,
 ) {
-  final hiddenRanks = [
-    for (final entry in entries)
-      if (isHiddenMonthlyChampion(
-        userId: entry.userId,
-        fullName: entry.fullName,
-      ))
-        entry.rank,
-  ];
-  if (hiddenRanks.isEmpty) return entries;
+  final visible =
+      [
+        for (final entry in entries)
+          if (!isHiddenMonthlyChampion(
+            userId: entry.userId,
+            fullName: entry.fullName,
+          ))
+            entry,
+      ]..sort((a, b) {
+        final byPoints = b.points.compareTo(a.points);
+        if (byPoints != 0) return byPoints;
+        return _normalizeName(a.fullName).compareTo(_normalizeName(b.fullName));
+      });
+
   return [
-    for (final entry in entries)
-      if (!isHiddenMonthlyChampion(
-        userId: entry.userId,
-        fullName: entry.fullName,
-      ))
-        LeaderboardEntry(
-          userId: entry.userId,
-          fullName: entry.fullName,
-          avatarHue: entry.avatarHue,
-          avatarUrl: entry.avatarUrl,
-          points: entry.points,
-          rank: rankAfterHiding(entry.rank, hiddenRanks),
-        ),
+    for (var i = 0; i < visible.length; i++)
+      LeaderboardEntry(
+        userId: visible[i].userId,
+        fullName: visible[i].fullName,
+        avatarHue: visible[i].avatarHue,
+        avatarUrl: visible[i].avatarUrl,
+        points: visible[i].points,
+        rank: i + 1,
+      ),
   ];
 }
 

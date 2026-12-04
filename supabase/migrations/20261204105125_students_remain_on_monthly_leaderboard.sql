@@ -3,7 +3,10 @@
 -- everyone after the reset (December's only positive row was a staff account
 -- the app hides), so the screen showed "No ranking yet this month."
 --
--- Every active student stays on the board at 0 until they earn points.
+-- Every active student stays on the board. The rank column is 1, 2, 3…
+-- for the whole list: highest score first, next score second, then students
+-- still at zero. Name breaks a tie so places are not shared. The app podium
+-- is the only surface limited to scores above zero.
 -- Month-end prizes still do not count.
 
 create or replace function public.get_my_monthly_rank()
@@ -43,6 +46,7 @@ begin
   with scored as (
     select
       p.id as user_id,
+      p.full_name,
       coalesce(mp.points, 0) as points
     from public.profiles p
     left join (
@@ -56,7 +60,13 @@ begin
       and p.banned_at is null
       and public.has_role(p.id, 'student'::public.app_role)
   ), ranked as (
-    select user_id, points, rank() over (order by points desc) as rnk
+    select
+      user_id,
+      full_name,
+      points,
+      row_number() over (
+        order by points desc, full_name asc nulls last
+      ) as rnk
     from scored
   )
   select rnk into my_rank from ranked where user_id = uid;
@@ -78,14 +88,18 @@ begin
       and p.banned_at is null
       and public.has_role(p.id, 'student'::public.app_role)
   ), ranked as (
-    select user_id, full_name, points, rank() over (order by points desc) as rnk
+    select
+      user_id,
+      full_name,
+      points,
+      row_number() over (
+        order by points desc, full_name asc nulls last
+      ) as rnk
     from scored
   )
   select r.points, r.full_name into above_pts, above_name
   from ranked r
-  where r.rnk < my_rank
-  order by r.rnk desc, r.full_name asc nulls last
-  limit 1;
+  where r.rnk = my_rank - 1;
 
   return jsonb_build_object(
     'status', 'ok',
@@ -135,7 +149,9 @@ as $function$
       s.avatar_url,
       s.avatar_hue,
       s.points,
-      rank() over (order by s.points desc) as rnk
+      row_number() over (
+        order by s.points desc, s.full_name asc nulls last
+      ) as rnk
     from scored s
   )
   select
@@ -146,6 +162,6 @@ as $function$
     r.points,
     r.rnk
   from ranked r
-  order by r.rnk asc, r.full_name asc nulls last
+  order by r.rnk asc
   limit greatest(coalesce(_limit, 100), 0);
 $function$;
