@@ -202,7 +202,6 @@ class ProgramDetailScreen extends ConsumerWidget {
                     canConfirm:
                         canConfirm &&
                         confirmVisibleAtPlace(
-                          ref,
                           windowOpen: attendanceWindowOpen(
                             session.startsAt,
                             session.endsAt,

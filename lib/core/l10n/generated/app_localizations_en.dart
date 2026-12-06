@@ -999,7 +999,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceConfirmTooFar =>
-      'You need to be at the event to confirm.';
+      'You are far from the event location, please come closer and try again.';
 
   @override
   String get attendanceConfirmLocationNeeded =>

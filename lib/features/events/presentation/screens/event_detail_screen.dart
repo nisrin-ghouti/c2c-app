@@ -308,7 +308,6 @@ class EventDetailScreen extends ConsumerWidget {
     );
 
     final confirmOpen = confirmVisibleAtPlace(
-      ref,
       windowOpen: attendanceWindowOpen(event.startsAt, event.endsAt),
       hasEnded: attendanceAlreadyEnded(event.endsAt),
       latitude: event.latitude,

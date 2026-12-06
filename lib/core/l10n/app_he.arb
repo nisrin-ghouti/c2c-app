@@ -323,7 +323,7 @@
   "attendanceConfirmNotOpen": "אפשר לאשר נוכחות מתחילת האירוע ועד סופו.",
   "attendanceConfirmNotStarted": "האירוע עדיין לא התחיל.",
   "attendanceConfirmError": "לא ניתן היה לאשר את הנוכחות.",
-  "attendanceConfirmTooFar": "כדי לאשר נוכחות צריך להיות במקום האירוע.",
+  "attendanceConfirmTooFar": "אתה רחוק ממיקום האירוע, אנא התקרב ונסה שוב",
   "attendanceConfirmLocationNeeded": "אשרו גישה למיקום כדי לאשר נוכחות באירוע הזה.",
   "eventScanSuccess": "צברת {points} נקודות!",
   "eventScanErrorExpired": "סרקת לאחר תום הזמן המוקצב.",

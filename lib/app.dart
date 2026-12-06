@@ -15,7 +15,6 @@ import 'core/storage/shared_preferences_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/root_scaffold_messenger.dart';
 import 'features/auth/presentation/providers/auth_providers.dart';
-import 'features/events/presentation/attendance_presence.dart';
 import 'features/events/presentation/attendance_prompts.dart';
 import 'features/events/presentation/providers/events_providers.dart';
 import 'features/onboarding/presentation/controllers/guided_matching_tour_controller.dart';
@@ -59,7 +58,6 @@ class _C2CAppState extends ConsumerState<C2CApp> with WidgetsBindingObserver {
     // while nobody was listening. Without this, "blocked while backgrounded"
     // stayed undetected until the process was killed.
     ref.invalidate(currentUserBanProvider);
-    ref.invalidate(atPinnedPlaceProvider);
     _syncAttendancePrompts();
   }
 

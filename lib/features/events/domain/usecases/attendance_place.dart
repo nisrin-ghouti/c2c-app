@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-/// Indoor GPS is often off by a few dozen meters, so 300m still means
+/// Indoor GPS is often off by a few dozen meters, so 200m still means
 /// "at this place" without requiring an exact pin match.
-const attendanceNearRadiusMeters = 300.0;
+const attendanceNearRadiusMeters = 200.0;
 
 bool hasAttendancePin(double? latitude, double? longitude) =>
     latitude != null && longitude != null;

@@ -1915,7 +1915,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceConfirmTooFar.
   ///
   /// In en, this message translates to:
-  /// **'You need to be at the event to confirm.'**
+  /// **'You are far from the event location, please come closer and try again.'**
   String get attendanceConfirmTooFar;
 
   /// No description provided for @attendanceConfirmLocationNeeded.

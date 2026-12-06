@@ -323,7 +323,7 @@
   "attendanceConfirmNotOpen": "يمكن تأكيد الحضور من بداية الفعالية حتى نهايتها.",
   "attendanceConfirmNotStarted": "لم تبدأ الفعالية بعد.",
   "attendanceConfirmError": "تعذر تأكيد الحضور.",
-  "attendanceConfirmTooFar": "يجب أن تكون في موقع الفعالية لتأكيد الحضور.",
+  "attendanceConfirmTooFar": "أنت بعيد عن موقع الفعالية، يرجى الاقتراب والمحاولة مرة أخرى.",
   "attendanceConfirmLocationNeeded": "اسمح بالوصول إلى الموقع لتأكيد الحضور في هذه الفعالية.",
   "eventScanSuccess": "حصلت على {points} نقطة!",
   "eventScanErrorExpired": "قمت بالمسح بعد انتهاء الوقت المحدد.",
