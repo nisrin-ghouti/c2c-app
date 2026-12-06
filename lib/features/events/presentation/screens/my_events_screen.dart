@@ -13,7 +13,6 @@ import '../../../matches/presentation/providers/scheduled_meeting_providers.dart
 import '../../../matches/presentation/screens/meeting_screen.dart';
 import '../providers/events_providers.dart';
 import '../widgets/campus_event_card.dart';
-import 'event_attendance_scan_screen.dart';
 import 'event_detail_screen.dart';
 
 enum _MyEventsFilter { all, upcoming, attended, missed }
@@ -252,14 +251,7 @@ class _MyEventsScreenState extends ConsumerState<MyEventsScreen> {
                               builder: (_) => EventDetailScreen(event: event),
                             ),
                           ),
-                          onCheckIn: event.checkInMethod.allowsQr
-                              ? () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  EventAttendanceScanScreen(event: event),
-                            ),
-                          )
-                              : null,
+                          offersQrCheckIn: event.checkInMethod.allowsQr,
                           onCancel: () => _cancelRegistration(event, l10n),
                           onRegister: () {},
                           onDelete: () {},

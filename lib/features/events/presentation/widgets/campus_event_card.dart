@@ -24,7 +24,7 @@ class CampusEventCard extends StatelessWidget {
     required this.onDelete,
     required this.onViewRegistrants,
     this.onTap,
-    this.onCheckIn,
+    this.offersQrCheckIn = false,
     this.onCancel,
     this.tone,
     this.statusMessage,
@@ -51,11 +51,13 @@ class CampusEventCard extends StatelessWidget {
   /// card (Slice 2) can reuse this widget without a tap-through.
   final VoidCallback? onTap;
 
-  /// Opens check-in after registration. Replaces the Register button.
-  final VoidCallback? onCheckIn;
+  /// QR check-in is offered for this event. The card does not open the
+  /// scanner — that stays on the event screen — but a registered student
+  /// still sees the registered status instead of only Cancel.
+  final bool offersQrCheckIn;
 
-  /// Withdraws a registration that has not started. Shown under check-in,
-  /// not in its place.
+  /// Withdraws a registration that has not started. Shown under the
+  /// registered status, not in its place.
   final VoidCallback? onCancel;
 
   /// My-Events-only: colors the border and, combined with [statusMessage],
@@ -254,7 +256,7 @@ class CampusEventCard extends StatelessWidget {
                   isFull: isFull,
                   awaitingApproval: awaitingApproval,
                   onRegister: onRegister,
-                  onCheckIn: onCheckIn,
+                  offersQrCheckIn: offersQrCheckIn,
                   onCancel: onCancel,
                   l10n: l10n,
                 ),
@@ -340,7 +342,7 @@ class _RegistrationButton extends StatelessWidget {
     required this.isFull,
     this.awaitingApproval = false,
     required this.onRegister,
-    required this.onCheckIn,
+    required this.offersQrCheckIn,
     required this.onCancel,
     required this.l10n,
   });
@@ -351,7 +353,7 @@ class _RegistrationButton extends StatelessWidget {
   final bool isFull;
   final bool awaitingApproval;
   final VoidCallback onRegister;
-  final VoidCallback? onCheckIn;
+  final bool offersQrCheckIn;
   final VoidCallback? onCancel;
   final AppLocalizations l10n;
 
@@ -382,25 +384,17 @@ class _RegistrationButton extends StatelessWidget {
           icon: Icons.check_circle,
         );
       case EventRegistrationStatus.registered:
-        // Check-in is the arrival step. It stays quiet until the student is
-        // actually in — a pending request has no scan, matching the event
-        // screen, which shows the waiting state instead.
-        final checkIn = awaitingApproval ? null : onCheckIn;
-        final showStatus = checkIn != null || awaitingApproval || !_canCancel;
+        // A pending request has no arrival state, matching the event screen.
+        // Scanning itself is only inside the opened event.
+        final offersCheckIn = !awaitingApproval && offersQrCheckIn;
+        final showStatus = offersCheckIn || awaitingApproval || !_canCancel;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (showStatus) _registeredStatus(),
-            if (checkIn != null) ...[
-              const SizedBox(height: 8),
-              _ScanToCheckInButton(
-                label: l10n.eventScanToCheckInAction,
-                onPressed: checkIn,
-              ),
-            ],
             if (_canCancel) ...[
-              if (showStatus || checkIn != null) const SizedBox(height: 8),
+              if (showStatus) const SizedBox(height: 8),
               _CancelRegistrationButton(onPressed: onCancel),
             ],
           ],
@@ -496,41 +490,6 @@ class _ActionButton extends StatelessWidget {
               ),
               child: Text(label),
             ),
-    );
-  }
-}
-
-/// Arrival action. Outlined, with a scanner icon, so it does not compete
-/// with the filled Register button on cards the student has not joined.
-class _ScanToCheckInButton extends StatelessWidget {
-  const _ScanToCheckInButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 44,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primaryStrong,
-          side: BorderSide(
-            color: AppColors.primaryStrong.withValues(alpha: 0.45),
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        icon: const Icon(Icons.qr_code_scanner, size: 18),
-        label: Text(label),
-      ),
     );
   }
 }

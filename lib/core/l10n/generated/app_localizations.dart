@@ -1879,13 +1879,13 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceConfirmAction.
   ///
   /// In en, this message translates to:
-  /// **'Confirm attendance'**
+  /// **'Confirm attendance by location'**
   String get attendanceConfirmAction;
 
   /// No description provided for @attendanceConfirmNotificationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Confirm attendance'**
+  /// **'Confirm attendance by location'**
   String get attendanceConfirmNotificationTitle;
 
   /// No description provided for @attendanceConfirmNotificationBody.

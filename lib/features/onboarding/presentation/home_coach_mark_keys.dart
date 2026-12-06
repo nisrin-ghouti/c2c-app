@@ -28,8 +28,13 @@ abstract final class HomeCoachMarkKeys {
     navProfile,
   ];
 
-  /// Home controls the ? guide explains, top to bottom.
+  /// The ? guide: the bottom bar first, then the Home screen from the top.
   static final List<GlobalKey> homeButtonTourOrder = [
+    navHome,
+    navMatches,
+    navScan,
+    navBenefits,
+    navProfile,
     pointsBadge,
     championsButton,
     statMyEvents,
@@ -38,11 +43,6 @@ abstract final class HomeCoachMarkKeys {
     announcementsBanner,
     homeEvents,
     accessibilityButton,
-    navHome,
-    navMatches,
-    navScan,
-    navBenefits,
-    navProfile,
   ];
 }
 
@@ -52,6 +52,11 @@ abstract final class HomeCoachMarkKeys {
 /// not for any reactive UI gating (Home's sequence is already just one flat
 /// native showcaseview list).
 final List<MapEntry<String, GlobalKey>> homeTourStepOrder = [
+  MapEntry('navHome', HomeCoachMarkKeys.navHome),
+  MapEntry('navMatches', HomeCoachMarkKeys.navMatches),
+  MapEntry('navScan', HomeCoachMarkKeys.navScan),
+  MapEntry('navBenefits', HomeCoachMarkKeys.navBenefits),
+  MapEntry('navProfile', HomeCoachMarkKeys.navProfile),
   MapEntry('pointsBadge', HomeCoachMarkKeys.pointsBadge),
   MapEntry('championsButton', HomeCoachMarkKeys.championsButton),
   MapEntry('statMyEvents', HomeCoachMarkKeys.statMyEvents),
@@ -60,9 +65,4 @@ final List<MapEntry<String, GlobalKey>> homeTourStepOrder = [
   MapEntry('announcementsBanner', HomeCoachMarkKeys.announcementsBanner),
   MapEntry('homeEvents', HomeCoachMarkKeys.homeEvents),
   MapEntry('accessibilityButton', HomeCoachMarkKeys.accessibilityButton),
-  MapEntry('navHome', HomeCoachMarkKeys.navHome),
-  MapEntry('navMatches', HomeCoachMarkKeys.navMatches),
-  MapEntry('navScan', HomeCoachMarkKeys.navScan),
-  MapEntry('navBenefits', HomeCoachMarkKeys.navBenefits),
-  MapEntry('navProfile', HomeCoachMarkKeys.navProfile),
 ];

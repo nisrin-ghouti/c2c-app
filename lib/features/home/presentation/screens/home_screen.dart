@@ -282,7 +282,6 @@ class _Hero extends ConsumerWidget {
                     showcaseKey: HomeCoachMarkKeys.pointsBadge,
                     title: l10n.tourPointsTitle,
                     description: l10n.tourPointsDescription,
-                    hidePrevious: true,
                     child: PointsBadge(points: dashboard.summary.points),
                   ),
                 ],

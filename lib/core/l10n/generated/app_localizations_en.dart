@@ -976,10 +976,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventScanToCheckInAction => 'Scan to check in';
 
   @override
-  String get attendanceConfirmAction => 'Confirm attendance';
+  String get attendanceConfirmAction => 'Confirm attendance by location';
 
   @override
-  String get attendanceConfirmNotificationTitle => 'Confirm attendance';
+  String get attendanceConfirmNotificationTitle =>
+      'Confirm attendance by location';
 
   @override
   String attendanceConfirmNotificationBody(String title) {

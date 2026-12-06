@@ -16,7 +16,6 @@ import '../../domain/usecases/event_permissions.dart';
 import '../controllers/event_actions_controller.dart';
 import '../providers/events_providers.dart';
 import '../widgets/campus_event_card.dart';
-import 'event_attendance_scan_screen.dart';
 import 'event_detail_screen.dart';
 import 'event_statistics_screen.dart';
 
@@ -416,14 +415,7 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
                               builder: (_) => EventDetailScreen(event: event),
                             ),
                           ),
-                          onCheckIn: event.checkInMethod.allowsQr
-                              ? () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  EventAttendanceScanScreen(event: event),
-                            ),
-                          )
-                              : null,
+                          offersQrCheckIn: event.checkInMethod.allowsQr,
                           onRegister: () async {
                             final result = await ref
                                 .read(eventActionsControllerProvider.notifier)

@@ -393,8 +393,8 @@
   "eventScanTitle": "Scan to Check In",
   "eventScanGenericHeading": "Scan any event's QR code to check in",
   "eventScanToCheckInAction": "Scan to check in",
-  "attendanceConfirmAction": "Confirm attendance",
-  "attendanceConfirmNotificationTitle": "Confirm attendance",
+  "attendanceConfirmAction": "Confirm attendance by location",
+  "attendanceConfirmNotificationTitle": "Confirm attendance by location",
   "attendanceConfirmNotificationBody": "Tap to confirm you're at {title}",
   "@attendanceConfirmNotificationBody": {
     "placeholders": {

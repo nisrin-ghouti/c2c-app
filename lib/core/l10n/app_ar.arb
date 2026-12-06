@@ -310,8 +310,8 @@
   "eventScanTitle": "مسح لتسجيل الحضور",
   "eventScanGenericHeading": "امسح رمز QR لأي فعالية لتسجيل الحضور",
   "eventScanToCheckInAction": "مسح لتسجيل الحضور",
-  "attendanceConfirmAction": "تأكيد الحضور",
-  "attendanceConfirmNotificationTitle": "تأكيد الحضور",
+  "attendanceConfirmAction": "تأكيد الحضور حسب الموقع",
+  "attendanceConfirmNotificationTitle": "تأكيد الحضور حسب الموقع",
   "attendanceConfirmNotificationBody": "اضغط لتأكيد حضورك في {title}",
   "@attendanceConfirmNotificationBody": {
     "placeholders": {

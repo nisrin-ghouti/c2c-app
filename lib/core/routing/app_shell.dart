@@ -96,6 +96,7 @@ class AppShell extends ConsumerWidget {
               showcaseKey: HomeCoachMarkKeys.navTabs[index],
               title: title,
               description: description,
+              hidePrevious: index == 0,
               child: wrapped,
             );
           }

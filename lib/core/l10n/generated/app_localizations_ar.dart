@@ -960,10 +960,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get eventScanToCheckInAction => 'مسح لتسجيل الحضور';
 
   @override
-  String get attendanceConfirmAction => 'تأكيد الحضور';
+  String get attendanceConfirmAction => 'تأكيد الحضور حسب الموقع';
 
   @override
-  String get attendanceConfirmNotificationTitle => 'تأكيد الحضور';
+  String get attendanceConfirmNotificationTitle => 'تأكيد الحضور حسب الموقع';
 
   @override
   String attendanceConfirmNotificationBody(String title) {

@@ -21,9 +21,9 @@ import 'session_schedule.dart';
 /// External Link, Category.
 ///
 /// For `EventKind.program` the schedule section becomes a table of every
-/// session rather than one start/end pair, and the points section shows the
-/// program total (per-session points × sessions) — a program was previously
-/// indistinguishable from a one-time event here.
+/// session rather than one start/end pair, the points section shows the
+/// program total (per-session points × sessions), and the location card is
+/// omitted — each session's place stays in the sessions table.
 class EventProfileBody extends ConsumerWidget {
   const EventProfileBody({
     super.key,
@@ -72,9 +72,6 @@ class EventProfileBody extends ConsumerWidget {
         ? ref.watch(eventSessionsProvider(event.id))
         : null;
     final sessions = sessionsAsync?.valueOrNull ?? const <EventSession>[];
-    final programPlaces = isProgram
-        ? programPlaceSnippets(sessions, languageCode)
-        : const <EventPlaceSnippet>[];
     final hasEventPin = event.latitude != null && event.longitude != null;
     final locationDetail = event.localizedLocationDetail(languageCode);
     final hasLocationDetail = locationDetail?.trim().isNotEmpty == true;
@@ -166,7 +163,8 @@ class EventProfileBody extends ConsumerWidget {
             child: Text(description),
           ),
 
-        // 6. Location — the address opens Google Maps. The pin icon stays.
+        // 6. Location — one-time events only. A program's places live in the
+        // sessions table, so this card is omitted there.
         if (!isProgram &&
             ((location != null && location.trim().isNotEmpty) ||
                 hasEventPin ||
@@ -179,24 +177,6 @@ class EventProfileBody extends ConsumerWidget {
               detail: locationDetail,
               latitude: event.latitude,
               longitude: event.longitude,
-            ),
-          ),
-        if (programPlaces.isNotEmpty)
-          _Section(
-            title: l10n.eventProfileLocationLabel,
-            icon: Icons.location_on_outlined,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final place in programPlaces.indexed) ...[
-                  if (place.$1 > 0)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(height: 1, color: AppColors.border),
-                    ),
-                  place.$2,
-                ],
-              ],
             ),
           ),
 

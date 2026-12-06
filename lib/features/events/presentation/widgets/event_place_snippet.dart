@@ -3,8 +3,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../domain/entities/event_session.dart';
-
 /// Address as one Google Maps link: the directions icon sits against the text.
 class EventPlaceSnippet extends StatelessWidget {
   const EventPlaceSnippet({
@@ -126,50 +124,6 @@ class _LocationLink extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Sessions that share a pin collapse into one place.
-List<EventPlaceSnippet> programPlaceSnippets(
-  List<EventSession> sessions,
-  String language,
-) {
-  final order = <String>[];
-  final labels = <String, String?>{};
-  final titles = <String, List<String>>{};
-  final rooms = <String, List<String>>{};
-  final points = <String, ({double latitude, double longitude})>{};
-
-  for (final session in sessions) {
-    final latitude = session.latitude;
-    final longitude = session.longitude;
-    if (latitude == null || longitude == null) continue;
-
-    final key =
-        '${latitude.toStringAsFixed(5)}|${longitude.toStringAsFixed(5)}';
-    if (!points.containsKey(key)) {
-      order.add(key);
-      points[key] = (latitude: latitude, longitude: longitude);
-      final location = session.localizedLocation(language)?.trim();
-      labels[key] = location == null || location.isEmpty ? null : location;
-      rooms[key] = [];
-    }
-    final room = session.localizedLocationDetail(language)?.trim();
-    if (room != null && room.isNotEmpty && !rooms[key]!.contains(room)) {
-      rooms[key]!.add(room);
-    }
-    titles.putIfAbsent(key, () => []).add(session.localizedTitle(language));
-  }
-
-  return [
-    for (final key in order)
-      EventPlaceSnippet(
-        caption: titles[key]!.join(' · '),
-        label: labels[key],
-        detail: rooms[key]!.isEmpty ? null : rooms[key]!.join('\n'),
-        latitude: points[key]!.latitude,
-        longitude: points[key]!.longitude,
-      ),
-  ];
 }
 
 /// Opens the saved place in Google Maps. Coordinates win over the address.
