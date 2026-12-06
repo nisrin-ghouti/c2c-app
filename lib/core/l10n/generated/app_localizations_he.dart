@@ -2532,6 +2532,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'כאן תוכלו להכיר את הסטודנט קצת יותר ולראות את הפרטים שהוא בחר לשתף בפרופיל שלו, כמו תחום הלימודים, שפות, תחומי עניין ומידע נוסף עליו.';
 
   @override
+  String get tourProfileMessageTitle => 'שליחת הודעה';
+
+  @override
+  String get tourProfileMessageDescription =>
+      'לחצו כאן כדי לשוחח עם הסטודנט הזה. בשיחה תוכלו להכיר אותו ולקבוע פגישה, שתישמר ב׳האירועים שלי׳.';
+
+  @override
   String get tourReportTitle => 'דיווח על משתמש';
 
   @override

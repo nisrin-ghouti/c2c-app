@@ -1218,6 +1218,8 @@
   "tourChatDescription": "Here you can chat with and get to know other students. Using the (+) button in the chat, you can schedule a meeting that will be saved in ‘My Events’. During the meeting, an option will open to scan each other to confirm that you met, and after confirmation you will receive the meeting points.",
   "tourStudentProfileTitle": "Profile",
   "tourStudentProfileDescription": "Here you can get to know the student a little better and see the details they chose to share on their profile, such as their field of study, languages, interests, and additional information about them.",
+  "tourProfileMessageTitle": "Message",
+  "tourProfileMessageDescription": "Tap here to chat with this student. In the chat you can get to know them and schedule a meeting, which is saved in My Events.",
   "tourReportTitle": "Report a User",
   "tourReportDescription": "It is important to know this option: if a user behaves inappropriately, makes you feel uncomfortable, or there is an issue our team should know about, you can report it here. The report will be sent to the system team for review and handling.",
   "tourScanCameraTitle": "Event QR Scan",

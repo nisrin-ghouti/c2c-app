@@ -2536,6 +2536,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'هنا يمكنكم التعرّف على الطالب بشكل أفضل والاطّلاع على المعلومات التي اختار مشاركتها في ملفه الشخصي، مثل مجال الدراسة واللغات والاهتمامات ومعلومات إضافية عنه.';
 
   @override
+  String get tourProfileMessageTitle => 'إرسال رسالة';
+
+  @override
+  String get tourProfileMessageDescription =>
+      'اضغطوا هنا للتحدث مع هذا الطالب. في المحادثة يمكنكم التعرّف عليه وتحديد موعد لقاء، وسيُحفظ في «فعالياتي».';
+
+  @override
   String get tourReportTitle => 'الإبلاغ عن مستخدم';
 
   @override

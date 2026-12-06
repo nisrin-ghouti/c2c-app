@@ -15,7 +15,6 @@ import '../../../chat/presentation/screens/chat_thread_screen.dart';
 import '../../../chat/presentation/widgets/report_user_sheet.dart';
 import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
-import '../../../onboarding/presentation/controllers/guided_matching_tour_controller.dart';
 import '../../../onboarding/presentation/widgets/contextual_showcase.dart';
 import '../../domain/entities/match_candidate.dart';
 
@@ -29,8 +28,11 @@ class MatchProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
+  final _profileHeaderShowcaseKey = GlobalKey();
+  final _messageShowcaseKey = GlobalKey();
   final _reportButtonShowcaseKey = GlobalKey();
-  bool _mainReportTourKicked = false;
+  bool _profileGuideScheduled = false;
+  int _guideToken = 0;
 
   MatchCandidate get candidate => widget.candidate;
 
@@ -48,6 +50,37 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
         ),
       ),
     );
+  }
+
+  List<GlobalKey> get _profileGuideKeys => [
+    _profileHeaderShowcaseKey,
+    _messageShowcaseKey,
+    _reportButtonShowcaseKey,
+  ];
+
+  /// Explains this student's profile, the Message button, and Report.
+  ///
+  /// Stays on this screen. A newer call cancels one that is still waiting
+  /// for the route transition, so the help button and the first-visit start
+  /// cannot both open a showcase.
+  Future<bool> _startProfileGuide() async {
+    final token = ++_guideToken;
+    final view = ShowcaseView.get();
+    if (view.isShowcaseRunning) view.dismiss();
+    await _waitForRouteTransition().timeout(
+      const Duration(milliseconds: 800),
+      onTimeout: () {},
+    );
+    if (!mounted || token != _guideToken) return false;
+    for (var i = 0; i < 10; i++) {
+      if (!mounted || token != _guideToken) return false;
+      if (_profileGuideKeys.every(view.isTargetRendered)) {
+        view.startShowCase(_profileGuideKeys);
+        return true;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+    return false;
   }
 
   /// Completes once this route's push animation has settled (or immediately
@@ -79,61 +112,22 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final mainReportTour =
-        ref.watch(matchingTourStepProvider) ==
-        MatchingTourStep.awaitingReportDemo;
-    final reportSeen = ref.watch(hasSeenDemoProvider(DemoKey.reportUser));
-
-    if (mainReportTour && !_mainReportTourKicked) {
-      _mainReportTourKicked = true;
-      ref.read(demoFlagsControllerProvider).markSeen(DemoKey.reportUser);
+    final profileGuideSeen = ref.watch(
+      hasSeenDemoProvider(DemoKey.matchProfile),
+    );
+    if (!profileGuideSeen && !_profileGuideScheduled) {
+      _profileGuideScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        // Resolved before the await so no BuildContext crosses it.
-        final container = ProviderScope.containerOf(context, listen: false);
-
-        // The tour reaches this step as this route is being pushed, so the
-        // first frame lands mid-slide. showcaseview measures its target when
-        // the showcase starts and never re-measures once the transition
-        // settles, so starting here caches an off-screen position: the report
-        // button is the app bar's trailing action, and mid-slide its leading
-        // edge sits past the screen width. `TargetPositionService.getRect`
-        // clamps the far edge to that width but not the near one, so the rect
-        // inverts, reads as empty, and the highlight is silently dropped
-        // while the overlay still paints.
-        //
-        // The timeout keeps this bounded: a tour step must never hang waiting
-        // on an animation that fails to report completion. Worst case we
-        // measure early and lose one highlight, never the rest of the tour.
-        await _waitForRouteTransition().timeout(
-          const Duration(milliseconds: 800),
-          onTimeout: () {},
-        );
-        if (!mounted) return;
-        final epoch = container.read(tourEpochProvider);
-        if (!mainTourStillCurrent(container, epoch)) return;
-        late VoidCallback finishListener;
-        finishListener = () {
-          // Deferred: showcaseview invokes these with `for (final cb in
-          // _onFinishCallbacks)`, and mutating that list inside a callback throws
-          // ConcurrentModificationError on the next moveNext(), silently skipping
-          // every callback after this one — including the tour's own listener.
-          scheduleMicrotask(
-            () => ShowcaseView.get().removeOnFinishCallback(finishListener),
-          );
-          if (!mainTourStillCurrent(container, epoch)) return;
-          continueTourToScan(container);
-        };
-        ShowcaseView.get().addOnFinishCallback(finishListener);
-        ShowcaseView.get().startShowCase([_reportButtonShowcaseKey]);
+        final started = await _startProfileGuide();
+        if (!mounted || !started) return;
+        await ref
+            .read(demoFlagsControllerProvider)
+            .markSeen(DemoKey.matchProfile);
+        await ref
+            .read(demoFlagsControllerProvider)
+            .markSeen(DemoKey.reportUser);
       });
-    } else if (!mainReportTour && !reportSeen) {
-      startContextualDemoOnce(
-        context: context,
-        ref: ref,
-        key: DemoKey.reportUser,
-        showcaseKeys: [_reportButtonShowcaseKey],
-      );
     }
 
     final subtitleParts = [
@@ -202,74 +196,78 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
       appBar: AppBar(
         title: Text(candidate.fullName.isEmpty ? '—' : candidate.fullName),
         actions: [
-          mainReportTour
-              ? TourShowcase(
-                  showcaseKey: _reportButtonShowcaseKey,
-                  title: l10n.tourReportTitle,
-                  description: l10n.tourReportDescription,
-                  hidePrevious: true,
-                  child: IconButton(
-                    icon: const Icon(Icons.flag_outlined),
-                    tooltip: l10n.reportUserAction,
-                    onPressed: () => showReportUserSheet(
-                      context,
-                      candidate.id,
-                      candidate.fullName,
-                    ),
-                  ),
-                )
-              : ContextualShowcase(
-                  showcaseKey: _reportButtonShowcaseKey,
-                  title: l10n.demoReportUserTitle,
-                  description: l10n.demoReportUserMessage,
-                  child: IconButton(
-                    icon: const Icon(Icons.flag_outlined),
-                    tooltip: l10n.reportUserAction,
-                    onPressed: () => showReportUserSheet(
-                      context,
-                      candidate.id,
-                      candidate.fullName,
-                    ),
-                  ),
-                ),
+          IconButton(
+            tooltip: l10n.tabGuideAction,
+            onPressed: () => _startProfileGuide(),
+            icon: const Icon(Icons.help_outline),
+          ),
+          TourShowcase(
+            showcaseKey: _reportButtonShowcaseKey,
+            title: l10n.tourReportTitle,
+            description: l10n.tourReportDescription,
+            child: IconButton(
+              icon: const Icon(Icons.flag_outlined),
+              tooltip: l10n.reportUserAction,
+              onPressed: () => showReportUserSheet(
+                context,
+                candidate.id,
+                candidate.fullName,
+              ),
+            ),
+          ),
         ],
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Center(
-              child: InitialsAvatar(
-                initials: candidate.initials,
-                hue: candidate.avatarHue,
-                imageUrl: candidate.avatarUrl,
-                size: 96,
+            TourShowcase(
+              showcaseKey: _profileHeaderShowcaseKey,
+              title: l10n.tourStudentProfileTitle,
+              description: l10n.tourStudentProfileDescription,
+              hidePrevious: true,
+              child: Column(
+                children: [
+                  Center(
+                    child: InitialsAvatar(
+                      initials: candidate.initials,
+                      hue: candidate.avatarHue,
+                      imageUrl: candidate.avatarUrl,
+                      size: 96,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Center(
+                    child: Text(
+                      candidate.fullName.isEmpty ? '—' : candidate.fullName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 20,
+                      ),
+                    ),
+                  ),
+                  if (subtitleParts.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Center(
+                      child: Text(
+                        subtitleParts.join(' • '),
+                        style: const TextStyle(color: AppColors.mutedForeground),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            Center(
-              child: Text(
-                candidate.fullName.isEmpty ? '—' : candidate.fullName,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
-                ),
-              ),
-            ),
-            if (subtitleParts.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Center(
-                child: Text(
-                  subtitleParts.join(' • '),
-                  style: const TextStyle(color: AppColors.mutedForeground),
-                ),
-              ),
-            ],
             const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () => _openChat(context, ref),
-              icon: const Icon(Icons.chat_bubble_outline),
-              label: Text(l10n.profileMessageAction),
+            TourShowcase(
+              showcaseKey: _messageShowcaseKey,
+              title: l10n.tourProfileMessageTitle,
+              description: l10n.tourProfileMessageDescription,
+              child: FilledButton.icon(
+                onPressed: () => _openChat(context, ref),
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: Text(l10n.profileMessageAction),
+              ),
             ),
             if (candidate.bio != null && candidate.bio!.isNotEmpty) ...[
               const SizedBox(height: 24),

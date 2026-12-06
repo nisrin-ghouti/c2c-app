@@ -13,6 +13,7 @@ enum DemoKey {
   notifications,
   champions,
   reportUser,
+  matchProfile,
   chatControls,
 }
 

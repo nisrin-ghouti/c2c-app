@@ -2568,6 +2568,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Here you can get to know the student a little better and see the details they chose to share on their profile, such as their field of study, languages, interests, and additional information about them.';
 
   @override
+  String get tourProfileMessageTitle => 'Message';
+
+  @override
+  String get tourProfileMessageDescription =>
+      'Tap here to chat with this student. In the chat you can get to know them and schedule a meeting, which is saved in My Events.';
+
+  @override
   String get tourReportTitle => 'Report a User';
 
   @override

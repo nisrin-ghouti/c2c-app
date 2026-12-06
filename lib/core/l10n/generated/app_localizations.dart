@@ -4690,6 +4690,18 @@ abstract class AppLocalizations {
   /// **'Here you can get to know the student a little better and see the details they chose to share on their profile, such as their field of study, languages, interests, and additional information about them.'**
   String get tourStudentProfileDescription;
 
+  /// No description provided for @tourProfileMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get tourProfileMessageTitle;
+
+  /// No description provided for @tourProfileMessageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to chat with this student. In the chat you can get to know them and schedule a meeting, which is saved in My Events.'**
+  String get tourProfileMessageDescription;
+
   /// No description provided for @tourReportTitle.
   ///
   /// In en, this message translates to:
