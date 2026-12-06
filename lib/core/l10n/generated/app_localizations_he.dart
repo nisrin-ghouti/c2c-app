@@ -2481,6 +2481,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'שתפו אותנו במה שאתם חושבים וגם צברו נקודות! כאן יופיעו סקרים קצרים שתוכלו לענות עליהם בקלות, ועל כל סקר שתשלימו תקבלו נקודות.';
 
   @override
+  String get tourAnnouncementsTitle => 'הודעות';
+
+  @override
+  String get tourAnnouncementsDescription =>
+      'כאן מופיעות הודעות מ־C2C. לחצו כדי לקרוא עדכונים מהצוות, כולל תמונות וסרטונים.';
+
+  @override
   String get tourAccessibilityTitle => 'כפתור נגישות';
 
   @override

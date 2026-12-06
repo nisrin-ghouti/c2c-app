@@ -4600,6 +4600,18 @@ abstract class AppLocalizations {
   /// **'Share what you think and earn points too! Short surveys will appear here for you to answer easily, and you will receive points for every survey you complete.'**
   String get tourSurveysDescription;
 
+  /// No description provided for @tourAnnouncementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get tourAnnouncementsTitle;
+
+  /// No description provided for @tourAnnouncementsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates from C2C show up here. Tap to read messages from the team, including photos and videos.'**
+  String get tourAnnouncementsDescription;
+
   /// No description provided for @tourAccessibilityTitle.
   ///
   /// In en, this message translates to:

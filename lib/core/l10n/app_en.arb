@@ -1203,6 +1203,8 @@
   "tourChampionsDescription": "Earn points, climb the ranking, and reach the top! Here you can track your position and see who leads the monthly ranking. At the end of each month, the three students with the most points receive bonus points.",
   "tourSurveysTitle": "Surveys",
   "tourSurveysDescription": "Share what you think and earn points too! Short surveys will appear here for you to answer easily, and you will receive points for every survey you complete.",
+  "tourAnnouncementsTitle": "Announcements",
+  "tourAnnouncementsDescription": "Updates from C2C show up here. Tap to read messages from the team, including photos and videos.",
   "tourAccessibilityTitle": "Accessibility Button",
   "tourAccessibilityDescription": "Open accessibility options here and adapt the app display to your needs. You can drag the accessibility button anywhere convenient on the screen, and remove or restore it at any time from the app settings.",
   "tourMatchesNavTitle": "Meet & Connect",

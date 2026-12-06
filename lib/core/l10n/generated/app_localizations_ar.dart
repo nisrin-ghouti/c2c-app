@@ -2485,6 +2485,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'شاركونا آراءكم واجمعوا النقاط أيضًا! ستظهر هنا استبيانات قصيرة يمكنكم الإجابة عنها بسهولة، وستحصلون على نقاط مقابل كل استبيان تكملونه.';
 
   @override
+  String get tourAnnouncementsTitle => 'إعلانات';
+
+  @override
+  String get tourAnnouncementsDescription =>
+      'هنا تظهر رسائل من C2C. اضغطوا لقراءة تحديثات الفريق، بما في ذلك الصور والفيديو.';
+
+  @override
   String get tourAccessibilityTitle => 'زر إمكانية الوصول';
 
   @override

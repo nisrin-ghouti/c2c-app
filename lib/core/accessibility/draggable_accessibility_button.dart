@@ -128,11 +128,6 @@ class _DraggableAccessibilityButtonState
     // flips for RTL locales.
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final fraction = stored ?? Offset(isRtl ? 0.0 : 1.0, 1.0);
-    // Registers the Showcase target whenever the demo hasn't been seen yet;
-    // `_maybeShowDemo`'s timer decides *when* it's safe to actually start it.
-    final showAccessibilityDemo =
-        !ref.watch(hasSeenHomeCoachMarkProvider) ||
-        !ref.watch(hasSeenDemoProvider(DemoKey.accessibility));
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -149,7 +144,7 @@ class _DraggableAccessibilityButtonState
               Positioned(
                 left: minX,
                 top: minY,
-                child: _button(l10n, showAccessibilityDemo),
+                child: _button(l10n),
               ),
             ],
           );
@@ -225,7 +220,7 @@ class _DraggableAccessibilityButtonState
                 },
                 child: Opacity(
                   opacity: overRemove ? 0.4 : 1,
-                  child: _button(l10n, showAccessibilityDemo),
+                  child: _button(l10n),
                 ),
               ),
             ),
@@ -235,7 +230,7 @@ class _DraggableAccessibilityButtonState
     );
   }
 
-  Widget _button(AppLocalizations l10n, bool showDemo) {
+  Widget _button(AppLocalizations l10n) {
     final fab = FloatingActionButton.small(
       heroTag: 'accessibility',
       backgroundColor: AppColors.surface,
@@ -246,7 +241,9 @@ class _DraggableAccessibilityButtonState
       onPressed: () => showAccessibilityPanel(context),
       child: const Icon(Icons.accessibility_new),
     );
-    if (!showDemo) return fab;
+    // Always registered. Sign-in marks the Home tour and this demo seen
+    // before the student opens Guide, and a missing target makes showcaseview
+    // drop the accessibility step from that guide.
     return TourShowcase(
       showcaseKey: accessibilityDemoShowcaseKey,
       title: l10n.tourAccessibilityTitle,

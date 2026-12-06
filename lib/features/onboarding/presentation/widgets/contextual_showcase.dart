@@ -330,7 +330,7 @@ class _TourTooltip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(
-            alignment: Alignment.topLeft,
+            alignment: AlignmentDirectional.topStart,
             child: GestureDetector(
               onTap: onClose,
               behavior: HitTestBehavior.opaque,

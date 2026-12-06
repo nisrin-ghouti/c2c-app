@@ -2517,6 +2517,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share what you think and earn points too! Short surveys will appear here for you to answer easily, and you will receive points for every survey you complete.';
 
   @override
+  String get tourAnnouncementsTitle => 'Announcements';
+
+  @override
+  String get tourAnnouncementsDescription =>
+      'Updates from C2C show up here. Tap to read messages from the team, including photos and videos.';
+
+  @override
   String get tourAccessibilityTitle => 'Accessibility Button';
 
   @override

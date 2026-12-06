@@ -62,14 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       container.read(homeCoachMarkControllerProvider.notifier).markSeen();
     };
     ShowcaseView.get().addOnFinishCallback(homeFinishListener);
-    ShowcaseView.get().startShowCase([
-      HomeCoachMarkKeys.navHome,
-      // Back to back on purpose: the second step exists to draw the
-      // contrast with the first.
-      HomeCoachMarkKeys.homeEvents,
-      HomeCoachMarkKeys.homeUpcomingEvents,
-      ...HomeCoachMarkKeys.afterEventsTourOrder,
-    ]);
+    ShowcaseView.get().startShowCase(HomeCoachMarkKeys.homeButtonTourOrder);
   }
 
   Future<void> _showChampionsAnnouncements(
@@ -204,13 +197,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   SliverToBoxAdapter(child: _HomeShortcutRow(l10n: l10n)),
                   SliverToBoxAdapter(
-                    child: TourShowcase(
-                      showcaseKey: HomeCoachMarkKeys.homeEvents,
-                      title: l10n.tourEventsNextMonthTitle,
-                      description: l10n.tourEventsNextMonthDescription,
-                      tooltipPosition: TooltipPosition.bottom,
-                      child: _CampusEventsSection(l10n: l10n),
-                    ),
+                    child: _CampusEventsSection(l10n: l10n),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 16)),
                 ],
@@ -283,12 +270,7 @@ class _Hero extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  TourShowcase(
-                    showcaseKey: HomeCoachMarkKeys.pointsBadge,
-                    title: l10n.tourPointsTitle,
-                    description: l10n.tourPointsDescription,
-                    child: PointsBadge(points: dashboard.summary.points),
-                  ),
+                  PointsBadge(points: dashboard.summary.points),
                 ],
               ),
               const SizedBox(height: 14),
@@ -307,6 +289,7 @@ class _Hero extends ConsumerWidget {
                   showcaseKey: HomeCoachMarkKeys.championsButton,
                   title: l10n.tourChampionsTitle,
                   description: l10n.tourChampionsDescription,
+                  hidePrevious: true,
                   child: OutlinedButton.icon(
                     onPressed: () {
                       // Force the Champions tab, then switch to the Scanning
@@ -525,24 +508,29 @@ class _AnnouncementsBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _ShortcutStrip(
-      background: AppColors.primary.withValues(alpha: 0.4),
-      onTap: () => context.push(AppRoutes.announcements),
-      leading: Container(
-        width: 36,
-        height: 36,
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          shape: BoxShape.circle,
+    return TourShowcase(
+      showcaseKey: HomeCoachMarkKeys.announcementsBanner,
+      title: l10n.tourAnnouncementsTitle,
+      description: l10n.tourAnnouncementsDescription,
+      child: _ShortcutStrip(
+        background: AppColors.primary.withValues(alpha: 0.4),
+        onTap: () => context.push(AppRoutes.announcements),
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.campaign_outlined,
+            size: 20,
+            color: AppColors.foreground,
+          ),
         ),
-        alignment: Alignment.center,
-        child: const Icon(
-          Icons.campaign_outlined,
-          size: 20,
-          color: AppColors.foreground,
-        ),
+        label: l10n.homeAnnouncementsBanner,
       ),
-      label: l10n.homeAnnouncementsBanner,
     );
   }
 }
