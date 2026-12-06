@@ -992,8 +992,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can confirm attendance from the start of the event until it ends.';
 
   @override
-  String get attendanceConfirmNotStarted =>
-      'The event has not started yet — please wait.';
+  String get attendanceConfirmNotStarted => 'The event has not started yet.';
 
   @override
   String get attendanceConfirmError => 'Could not confirm attendance.';

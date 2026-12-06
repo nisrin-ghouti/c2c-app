@@ -321,7 +321,7 @@
     }
   },
   "attendanceConfirmNotOpen": "אפשר לאשר נוכחות מתחילת האירוע ועד סופו.",
-  "attendanceConfirmNotStarted": "האירוע עדיין לא התחיל — אנא המתינו.",
+  "attendanceConfirmNotStarted": "האירוע עדיין לא התחיל.",
   "attendanceConfirmError": "לא ניתן היה לאשר את הנוכחות.",
   "attendanceConfirmTooFar": "כדי לאשר נוכחות צריך להיות במקום האירוע.",
   "attendanceConfirmLocationNeeded": "אשרו גישה למיקום כדי לאשר נוכחות באירוע הזה.",

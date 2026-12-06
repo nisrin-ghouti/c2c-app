@@ -975,8 +975,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكن تأكيد الحضور من بداية الفعالية حتى نهايتها.';
 
   @override
-  String get attendanceConfirmNotStarted =>
-      'لم تبدأ الفعالية بعد — يرجى الانتظار.';
+  String get attendanceConfirmNotStarted => 'لم تبدأ الفعالية بعد.';
 
   @override
   String get attendanceConfirmError => 'تعذر تأكيد الحضور.';

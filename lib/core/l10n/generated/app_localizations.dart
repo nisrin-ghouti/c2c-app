@@ -1903,7 +1903,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceConfirmNotStarted.
   ///
   /// In en, this message translates to:
-  /// **'The event has not started yet — please wait.'**
+  /// **'The event has not started yet.'**
   String get attendanceConfirmNotStarted;
 
   /// No description provided for @attendanceConfirmError.
