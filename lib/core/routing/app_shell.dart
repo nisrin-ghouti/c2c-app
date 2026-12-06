@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:showcaseview/showcaseview.dart';
 
 import '../../features/announcements/presentation/providers/announcements_providers.dart';
 import '../../features/benefits/presentation/providers/benefits_providers.dart';
@@ -93,20 +92,12 @@ class AppShell extends ConsumerWidget {
                 l10n.coachMarkNavProfileDescription,
               ),
             };
-            wrapped = index == 0
-                ? TourShowcase(
-                    showcaseKey: HomeCoachMarkKeys.navHome,
-                    title: title,
-                    description: description,
-                    hidePrevious: true,
-                    child: wrapped,
-                  )
-                : Showcase(
-                    key: HomeCoachMarkKeys.navTabs[index],
-                    title: title,
-                    description: description,
-                    child: wrapped,
-                  );
+            wrapped = TourShowcase(
+              showcaseKey: HomeCoachMarkKeys.navTabs[index],
+              title: title,
+              description: description,
+              child: wrapped,
+            );
           }
 
           return _MainTourNavSpotlight(

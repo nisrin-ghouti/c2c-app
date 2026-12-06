@@ -197,7 +197,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   SliverToBoxAdapter(child: _HomeShortcutRow(l10n: l10n)),
                   SliverToBoxAdapter(
-                    child: _CampusEventsSection(l10n: l10n),
+                    child: TourShowcase(
+                      showcaseKey: HomeCoachMarkKeys.homeEvents,
+                      title: l10n.tourEventsNextMonthTitle,
+                      description: l10n.tourEventsNextMonthDescription,
+                      // Above the list. A tooltip underneath this block is
+                      // what the guide scrolled past in Hebrew and Arabic.
+                      tooltipPosition: TooltipPosition.top,
+                      child: _CampusEventsSection(l10n: l10n),
+                    ),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 16)),
                 ],
@@ -270,7 +278,13 @@ class _Hero extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  PointsBadge(points: dashboard.summary.points),
+                  TourShowcase(
+                    showcaseKey: HomeCoachMarkKeys.pointsBadge,
+                    title: l10n.tourPointsTitle,
+                    description: l10n.tourPointsDescription,
+                    hidePrevious: true,
+                    child: PointsBadge(points: dashboard.summary.points),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -289,7 +303,6 @@ class _Hero extends ConsumerWidget {
                   showcaseKey: HomeCoachMarkKeys.championsButton,
                   title: l10n.tourChampionsTitle,
                   description: l10n.tourChampionsDescription,
-                  hidePrevious: true,
                   child: OutlinedButton.icon(
                     onPressed: () {
                       // Force the Champions tab, then switch to the Scanning
