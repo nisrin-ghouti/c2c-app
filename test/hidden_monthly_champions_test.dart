@@ -97,6 +97,34 @@ void main() {
     expect(personalBoard.last.points, 0);
   });
 
+  test('a hidden viewer at zero still names the student just ahead', () {
+    final rank = hiddenViewerRank(
+      points: 0,
+      fullName: 'Nisrin Ghouti',
+      leaderboard: [
+        _entry(id: 'student-a', name: 'Alice', rank: 1, points: 0),
+        _entry(id: 'student-b', name: 'Bob', rank: 2, points: 0),
+      ],
+    );
+
+    expect(rank.rank, isNull);
+    expect(rank.aboveName, 'Bob');
+    expect(rank.gap, 0);
+  });
+
+  test('a hidden viewer in the lead has nobody to pass', () {
+    final rank = hiddenViewerRank(
+      points: 10,
+      fullName: 'Nisrin Ghouti',
+      leaderboard: [
+        _entry(id: 'student-a', name: 'Alice', rank: 1, points: 4),
+      ],
+    );
+
+    expect(rank.aboveName, isNull);
+    expect(rank.gap, isNull);
+  });
+
   test(
     'a student below a hidden account moves up, and the gap names the next person',
     () {

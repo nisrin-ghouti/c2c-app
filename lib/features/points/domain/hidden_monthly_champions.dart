@@ -73,6 +73,32 @@ List<LeaderboardEntry> leaderboardWithoutHiddenStaff(
   ];
 }
 
+/// Own score for an account kept off the public board. No place number.
+/// [leaderboard] is the visible board, already sorted highest score first.
+/// The subtitle names the student just ahead, including a tie on points.
+MyMonthlyRank hiddenViewerRank({
+  required int points,
+  required String fullName,
+  required List<LeaderboardEntry> leaderboard,
+}) {
+  final name = _normalizeName(fullName);
+  LeaderboardEntry? above;
+  for (final entry in leaderboard) {
+    final byPoints = entry.points.compareTo(points);
+    final ahead =
+        byPoints > 0 ||
+        (byPoints == 0 && _normalizeName(entry.fullName).compareTo(name) < 0);
+    if (!ahead) break;
+    above = entry;
+  }
+  return MyMonthlyRank(
+    status: MyMonthlyRankStatus.ranked,
+    points: points,
+    aboveName: above?.fullName,
+    gap: above == null ? null : above.points - points,
+  );
+}
+
 /// Shifts the viewer's own rank by the same gap, and replaces a "person
 /// above you" line that would have named a hidden account.
 MyMonthlyRank myRankWithoutHiddenStaff(

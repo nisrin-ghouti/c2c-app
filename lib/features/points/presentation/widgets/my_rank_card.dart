@@ -107,10 +107,9 @@ class MyRankCard extends StatelessWidget {
               ),
             ],
           ),
-          if (rank != null &&
-              myRank.aboveName != null &&
+          if (myRank.aboveName != null &&
               myRank.gap != null &&
-              myRank.gap! > 0) ...[
+              myRank.gap! >= 0) ...[
             const SizedBox(height: 10),
             Text(
               l10n.championsGapLabel(myRank.gap!, myRank.aboveName!),
