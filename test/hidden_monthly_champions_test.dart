@@ -107,7 +107,7 @@ void main() {
       ],
     );
 
-    expect(rank.rank, isNull);
+    expect(rank.rank, 3);
     expect(rank.aboveName, 'Bob');
     expect(rank.gap, 0);
   });
@@ -121,6 +121,7 @@ void main() {
       ],
     );
 
+    expect(rank.rank, 1);
     expect(rank.aboveName, isNull);
     expect(rank.gap, isNull);
   });

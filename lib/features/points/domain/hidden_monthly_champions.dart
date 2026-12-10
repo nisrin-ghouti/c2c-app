@@ -73,8 +73,10 @@ List<LeaderboardEntry> leaderboardWithoutHiddenStaff(
   ];
 }
 
-/// Own score for an account kept off the public board. No place number.
+/// Own score for an account kept off the public board.
 /// [leaderboard] is the visible board, already sorted highest score first.
+/// [rank] is the place she would hold if inserted into that board. The public
+/// list and podium are not renumbered.
 /// The subtitle names the student just ahead, including a tie on points.
 MyMonthlyRank hiddenViewerRank({
   required int points,
@@ -83,6 +85,7 @@ MyMonthlyRank hiddenViewerRank({
 }) {
   final name = _normalizeName(fullName);
   LeaderboardEntry? above;
+  var aheadCount = 0;
   for (final entry in leaderboard) {
     final byPoints = entry.points.compareTo(points);
     final ahead =
@@ -90,9 +93,11 @@ MyMonthlyRank hiddenViewerRank({
         (byPoints == 0 && _normalizeName(entry.fullName).compareTo(name) < 0);
     if (!ahead) break;
     above = entry;
+    aheadCount++;
   }
   return MyMonthlyRank(
     status: MyMonthlyRankStatus.ranked,
+    rank: aheadCount + 1,
     points: points,
     aboveName: above?.fullName,
     gap: above == null ? null : above.points - points,

@@ -69,9 +69,9 @@ class MonthlyChampionsContent extends ConsumerWidget {
           userId: viewerId,
           fullName: rawViewer?.fullName ?? '',
         );
-        // A hidden account may see her own score and the same "points to
-        // pass" line. She is not given a championship place, and she stays
-        // off the public list and podium.
+        // A hidden account may see her own score, the place she would hold,
+        // and the same "points to pass" line. She stays off the public list
+        // and podium, and those ranks are not shifted.
         final MyMonthlyRank myRank = viewerIsHidden
             ? hiddenViewerRank(
                 points: data.myRank.points ?? rawViewer?.points ?? 0,
