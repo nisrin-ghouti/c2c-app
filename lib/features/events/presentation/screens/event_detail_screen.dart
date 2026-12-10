@@ -14,6 +14,7 @@ import '../../../roles/presentation/providers/roles_providers.dart';
 import '../../../admin/domain/entities/option_list_type.dart';
 import '../../../admin/presentation/providers/option_label_providers.dart';
 import '../../domain/entities/campus_event.dart';
+import '../../domain/entities/check_in_method.dart';
 import '../../domain/entities/event_action_result.dart';
 import '../../domain/entities/event_cancel_result.dart';
 import '../../domain/entities/event_kind.dart';
@@ -128,13 +129,14 @@ class EventDetailScreen extends ConsumerWidget {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Cancel stays available until the event starts or a program session has
-  /// already been attended.
+  /// Cancel stays available until the event ends, or until a program session
+  /// has already been attended. Check-in buttons are a separate choice and
+  /// follow [CheckInMethod].
   bool _canCancelRegistration(CampusEvent event) {
     if (event.registrationStatus != EventRegistrationStatus.registered) {
       return false;
     }
-    if (event.hasStarted) return false;
+    if (event.hasEnded) return false;
     if (event.sessionAttendance?.hasAny == true) return false;
     return true;
   }
@@ -447,12 +449,6 @@ class EventDetailScreen extends ConsumerWidget {
                       label: Text(l10n.deleteEventTitle),
                     ),
                   ],
-                  // End of the page, not the sticky bar. Scan stays pinned;
-                  // cancel scrolls with the event.
-                  if (_canCancelRegistration(event)) ...[
-                    const SizedBox(height: 24),
-                    _CancelRegistrationButton(onPressed: () => _cancel(context, ref, l10n)),
-                  ],
                 ],
               ),
             ),
@@ -476,7 +472,9 @@ class EventDetailScreen extends ConsumerWidget {
               capacity: capacity,
               busy: busy,
               confirmOpen: confirmOpen,
+              canCancel: _canCancelRegistration(event),
               onRegister: () => _register(context, ref, l10n),
+              onCancel: () => _cancel(context, ref, l10n),
               onConfirm: () => _confirmAttendance(context, ref, l10n),
               onScanToCheckIn: () => Navigator.of(context).push(
                 MaterialPageRoute(
@@ -637,7 +635,9 @@ class _CtaSection extends StatelessWidget {
     required this.capacity,
     required this.busy,
     required this.confirmOpen,
+    required this.canCancel,
     required this.onRegister,
+    required this.onCancel,
     required this.onConfirm,
     required this.onScanToCheckIn,
     required this.onViewSessions,
@@ -650,6 +650,8 @@ class _CtaSection extends StatelessWidget {
   final EventCapacity capacity;
   final bool busy;
   final bool confirmOpen;
+  final bool canCancel;
+  final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
   /// True when the viewer has been accepted onto this program — the backend
@@ -738,6 +740,26 @@ class _CtaSection extends StatelessWidget {
     );
   }
 
+  Widget _cancelButton() {
+    return _CancelRegistrationButton(onPressed: onCancel);
+  }
+
+  /// Stacks [children] to their own height with a gap between them. The bar
+  /// must not expand to the screen, or it paints over the event.
+  Widget _stack(List<Widget> children) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          children[i],
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Applied, not yet taken on. Shown for a program and for a one-time
@@ -745,11 +767,17 @@ class _CtaSection extends StatelessWidget {
     // rather than a check-in button — and can't send a second registration.
     if (event.registrationStatus != EventRegistrationStatus.notRegistered &&
         awaitingAcceptance) {
-      return _PendingApprovalStatus(label: l10n.programPendingApprovalStatus);
+      return _stack([
+        _PendingApprovalStatus(label: l10n.programPendingApprovalStatus),
+        if (canCancel) _cancelButton(),
+      ]);
     }
     if (_isProgram &&
         event.registrationStatus != EventRegistrationStatus.notRegistered) {
-      return _programCta();
+      return _stack([
+        _programCta(),
+        if (canCancel) _cancelButton(),
+      ]);
     }
     switch (event.registrationStatus) {
       case EventRegistrationStatus.attended:
@@ -758,33 +786,28 @@ class _CtaSection extends StatelessWidget {
           tone: BannerTone.success,
         );
       case EventRegistrationStatus.registered:
-        final showConfirm =
-            event.checkInMethod.allowsLocation && confirmOpen;
-        final showScan = event.checkInMethod.allowsQr;
-        if (!showConfirm && !showScan) return const SizedBox.shrink();
-        if (showConfirm && !showScan) {
-          return _attendanceButton(
-            label: l10n.attendanceConfirmAction,
-            icon: Icons.my_location,
-            onPressed: onConfirm,
-            loading: busy,
-          );
-        }
-        if (!showConfirm) return _scanButton();
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        // QR-only events never get the location button. Location-only events
+        // never get scan. `both` shows whichever of those the window allows,
+        // then cancel underneath, each in its own row.
+        final showConfirm = switch (event.checkInMethod) {
+          CheckInMethod.qr => false,
+          CheckInMethod.location || CheckInMethod.both => confirmOpen,
+        };
+        final showScan = switch (event.checkInMethod) {
+          CheckInMethod.location => false,
+          CheckInMethod.qr || CheckInMethod.both => true,
+        };
+        return _stack([
+          if (showConfirm)
             _attendanceButton(
               label: l10n.attendanceConfirmAction,
               icon: Icons.my_location,
               onPressed: onConfirm,
               loading: busy,
             ),
-            const SizedBox(height: 10),
-            _scanButton(),
-          ],
-        );
+          if (showScan) _scanButton(),
+          if (canCancel) _cancelButton(),
+        ]);
       case EventRegistrationStatus.notRegistered:
         if (event.hasEnded) {
           return InlineBanner(

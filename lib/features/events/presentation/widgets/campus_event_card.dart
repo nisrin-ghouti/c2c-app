@@ -358,10 +358,10 @@ class _RegistrationButton extends StatelessWidget {
   final AppLocalizations l10n;
 
   /// Same gate as the event screen: cancel stays available until the event
-  /// starts or a program session has already been attended.
+  /// ends or a program session has already been attended.
   bool get _canCancel =>
       onCancel != null &&
-      !event.hasStarted &&
+      !event.hasEnded &&
       event.sessionAttendance?.hasAny != true;
 
   Widget _registeredStatus() {
