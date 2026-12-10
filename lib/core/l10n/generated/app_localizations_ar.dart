@@ -145,6 +145,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionClose => 'إغلاق';
 
   @override
+  String get tourCloseAction => 'أوقف الدليل في هذه الصفحة';
+
+  @override
   String get buttonVerify => 'تحقق وتابع';
 
   @override

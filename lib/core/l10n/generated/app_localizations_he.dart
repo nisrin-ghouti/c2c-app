@@ -141,6 +141,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get actionClose => 'סגור';
 
   @override
+  String get tourCloseAction => 'הפסק מדריך בעמוד זה';
+
+  @override
   String get buttonVerify => 'אימות והמשך';
 
   @override

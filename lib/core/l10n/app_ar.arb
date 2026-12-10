@@ -41,6 +41,7 @@
   "errorOtpIncorrect": "الرمز غير صحيح أو انتهت صلاحيته.",
   "errorBlockedUser": "تم حظر هذا الحساب من قبل إدارة C2C بسبب مخالفة شروط الاستخدام.",
   "actionClose": "إغلاق",
+  "tourCloseAction": "أوقف الدليل في هذه الصفحة",
   "buttonVerify": "تحقق وتابع",
   "linkResend": "لم يصلك رمز؟ أعد الإرسال",
   "linkResendIn": "يمكن إعادة الإرسال خلال {seconds} ثانية",

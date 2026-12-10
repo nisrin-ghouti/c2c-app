@@ -144,6 +144,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionClose => 'Close';
 
   @override
+  String get tourCloseAction => 'Stop guide on this page';
+
+  @override
   String get buttonVerify => 'Verify & continue';
 
   @override

@@ -337,7 +337,7 @@ class _TourTooltip extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Text(
-                  l10n.actionClose,
+                  l10n.tourCloseAction,
                   style: const TextStyle(
                     color: AppColors.mutedForeground,
                     fontWeight: FontWeight.w700,

@@ -41,6 +41,7 @@
   "errorOtpIncorrect": "הקוד שגוי או שפג תוקפו.",
   "errorBlockedUser": "החשבון נחסם על ידי הנהלת C2C עקב הפרת תנאי השימוש.",
   "actionClose": "סגור",
+  "tourCloseAction": "הפסק מדריך בעמוד זה",
   "buttonVerify": "אימות והמשך",
   "linkResend": "לא קיבלתי קוד — שלחו שוב",
   "linkResendIn": "ניתן לשלוח שוב בעוד {seconds} שניות",

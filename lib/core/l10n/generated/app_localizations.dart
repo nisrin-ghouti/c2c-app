@@ -346,6 +346,12 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get actionClose;
 
+  /// No description provided for @tourCloseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop guide on this page'**
+  String get tourCloseAction;
+
   /// No description provided for @buttonVerify.
   ///
   /// In en, this message translates to:

@@ -65,6 +65,7 @@
   "errorOtpIncorrect": "The code is incorrect or has expired.",
   "errorBlockedUser": "This account has been blocked by C2C management due to a violation of the Terms of Use.",
   "actionClose": "Close",
+  "tourCloseAction": "Stop guide on this page",
   "buttonVerify": "Verify & continue",
   "linkResend": "Didn't get a code? Resend",
   "linkResendIn": "Resend available in {seconds}s",
