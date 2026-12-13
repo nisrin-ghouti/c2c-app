@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:showcaseview/showcaseview.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -43,6 +44,30 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
   final _blockButtonShowcaseKey = GlobalKey();
   final _reportButtonShowcaseKey = GlobalKey();
   final _meetingButtonShowcaseKey = GlobalKey();
+  int _guideToken = 0;
+
+  List<GlobalKey> get _chatGuideKeys => [
+    _blockButtonShowcaseKey,
+    _reportButtonShowcaseKey,
+    _meetingButtonShowcaseKey,
+  ];
+
+  /// Replays the first-visit walk: Block, then Report, then Schedule a meeting.
+  Future<void> _replayChatGuide() async {
+    final token = ++_guideToken;
+    final view = ShowcaseView.get();
+    if (view.isShowcaseRunning) view.dismiss();
+    await ref.read(demoFlagsControllerProvider).markSeen(DemoKey.chatControls);
+    if (!mounted || token != _guideToken) return;
+    for (var i = 0; i < 10; i++) {
+      if (!mounted || token != _guideToken) return;
+      if (_chatGuideKeys.every(view.isTargetRendered)) {
+        view.startShowCase(_chatGuideKeys);
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+  }
 
   @override
   void initState() {
@@ -124,11 +149,7 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
         context: context,
         ref: ref,
         key: DemoKey.chatControls,
-        showcaseKeys: [
-          _blockButtonShowcaseKey,
-          _reportButtonShowcaseKey,
-          _meetingButtonShowcaseKey,
-        ],
+        showcaseKeys: _chatGuideKeys,
       );
     }
 
@@ -159,6 +180,11 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.tabGuideAction,
+            onPressed: _replayChatGuide,
+            icon: const Icon(Icons.help_outline),
+          ),
           ContextualShowcase(
             isLastStep: false,
             showcaseKey: _blockButtonShowcaseKey,

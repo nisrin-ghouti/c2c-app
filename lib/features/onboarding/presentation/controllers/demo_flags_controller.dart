@@ -161,6 +161,10 @@ void startContextualDemoOnce({
 
       _scheduledContextualDemos.remove(key);
       if (!context.mounted) return;
+      // Help can replay this same demo and mark it seen while this attempt
+      // is still waiting for the screen to settle. Starting again would
+      // play the walk a second time as soon as Help finishes.
+      if (ref.read(hasSeenDemoProvider(key))) return;
 
       // Mark seen when the user actually finishes or dismisses the demo, not
       // the moment it starts.
