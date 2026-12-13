@@ -8,8 +8,6 @@ import '../../../../core/widgets/app_header_bar.dart';
 import '../../../../core/widgets/app_search_field.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
 import '../../../chat/presentation/screens/chat_thread_screen.dart';
-import '../../../onboarding/domain/entities/demo_key.dart';
-import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
 import '../../../onboarding/presentation/controllers/guided_matching_tour_controller.dart';
 import '../../../onboarding/presentation/widgets/contextual_showcase.dart';
 import '../../domain/entities/match_candidate.dart';
@@ -117,25 +115,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                     : b.compatibilityPercent.compareTo(a.compatibilityPercent),
               );
 
-            final compatibilityDemoSeen = ref.watch(
-              hasSeenDemoProvider(DemoKey.matching),
-            );
             final showMatchesGuide = _matchesGuide && filtered.isNotEmpty;
-
-            // The one-time compatibility note stays, and it does not run
-            // while the student has the tab guide open.
-            final showMatchingDemo =
-                filtered.isNotEmpty &&
-                !compatibilityDemoSeen &&
-                !showMatchesGuide;
-            if (showMatchingDemo) {
-              startContextualDemoOnce(
-                context: context,
-                ref: ref,
-                key: DemoKey.matching,
-                showcaseKeys: [_compatibilityShowcaseKey],
-              );
-            }
 
             return CustomScrollView(
               slivers: [
@@ -250,24 +230,16 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                             ),
                           ),
                           onMessage: () => _openChat(candidate),
-                          compatibilityBadgeWrapper: index == 0
-                              ? (child) => showMatchesGuide
-                                    ? TourShowcase(
-                                        showcaseKey: _compatibilityShowcaseKey,
-                                        title: l10n.tourCompatibilityTitle,
-                                        description:
-                                            l10n.tourCompatibilityDescription,
-                                        hidePrevious: true,
-                                        child: child,
-                                      )
-                                    : showMatchingDemo
-                                    ? ContextualShowcase(
-                                        showcaseKey: _compatibilityShowcaseKey,
-                                        title: l10n.demoMatchingTitle,
-                                        description: l10n.demoMatchingMessage,
-                                        child: child,
-                                      )
-                                    : child
+                          compatibilityBadgeWrapper:
+                              index == 0 && showMatchesGuide
+                              ? (child) => TourShowcase(
+                                  showcaseKey: _compatibilityShowcaseKey,
+                                  title: l10n.tourCompatibilityTitle,
+                                  description:
+                                      l10n.tourCompatibilityDescription,
+                                  hidePrevious: true,
+                                  child: child,
+                                )
                               : null,
                           messageButtonWrapper: index == 0 && showMatchesGuide
                               ? (child) => TourShowcase(
@@ -280,7 +252,8 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                           viewProfileButtonWrapper:
                               index == 0 && showMatchesGuide
                               ? (child) => TourShowcase(
-                                  showcaseKey: profileExplanationTourShowcaseKey,
+                                  showcaseKey:
+                                      profileExplanationTourShowcaseKey,
                                   title: l10n.tourStudentProfileTitle,
                                   description:
                                       l10n.tourStudentProfileDescription,

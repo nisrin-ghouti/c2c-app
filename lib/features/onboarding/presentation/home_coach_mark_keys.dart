@@ -28,20 +28,21 @@ abstract final class HomeCoachMarkKeys {
     navProfile,
   ];
 
-  /// The ? guide: the bottom bar first, then the Home screen from the top.
+  /// Help guide order: bottom bar, next-month events, all events,
+  /// announcements, my events, surveys, points, champions, accessibility.
   static final List<GlobalKey> homeButtonTourOrder = [
     navHome,
     navMatches,
     navScan,
     navBenefits,
     navProfile,
+    homeEvents,
+    homeUpcomingEvents,
+    announcementsBanner,
+    statMyEvents,
+    surveysBanner,
     pointsBadge,
     championsButton,
-    statMyEvents,
-    homeUpcomingEvents,
-    surveysBanner,
-    announcementsBanner,
-    homeEvents,
     accessibilityButton,
   ];
 }
@@ -57,12 +58,12 @@ final List<MapEntry<String, GlobalKey>> homeTourStepOrder = [
   MapEntry('navScan', HomeCoachMarkKeys.navScan),
   MapEntry('navBenefits', HomeCoachMarkKeys.navBenefits),
   MapEntry('navProfile', HomeCoachMarkKeys.navProfile),
+  MapEntry('homeEvents', HomeCoachMarkKeys.homeEvents),
+  MapEntry('homeUpcomingEvents', HomeCoachMarkKeys.homeUpcomingEvents),
+  MapEntry('announcementsBanner', HomeCoachMarkKeys.announcementsBanner),
+  MapEntry('statMyEvents', HomeCoachMarkKeys.statMyEvents),
+  MapEntry('surveysBanner', HomeCoachMarkKeys.surveysBanner),
   MapEntry('pointsBadge', HomeCoachMarkKeys.pointsBadge),
   MapEntry('championsButton', HomeCoachMarkKeys.championsButton),
-  MapEntry('statMyEvents', HomeCoachMarkKeys.statMyEvents),
-  MapEntry('homeUpcomingEvents', HomeCoachMarkKeys.homeUpcomingEvents),
-  MapEntry('surveysBanner', HomeCoachMarkKeys.surveysBanner),
-  MapEntry('announcementsBanner', HomeCoachMarkKeys.announcementsBanner),
-  MapEntry('homeEvents', HomeCoachMarkKeys.homeEvents),
   MapEntry('accessibilityButton', HomeCoachMarkKeys.accessibilityButton),
 ];

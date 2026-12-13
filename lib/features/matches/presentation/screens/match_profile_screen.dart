@@ -53,17 +53,18 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
   }
 
   List<GlobalKey> get _profileGuideKeys => [
+    _reportButtonShowcaseKey,
     _profileHeaderShowcaseKey,
     _messageShowcaseKey,
-    _reportButtonShowcaseKey,
   ];
 
-  /// Explains this student's profile, the Message button, and Report.
-  ///
   /// Stays on this screen. A newer call cancels one that is still waiting
   /// for the route transition, so the help button and the first-visit start
   /// cannot both open a showcase.
-  Future<bool> _startProfileGuide() async {
+  ///
+  /// The first visit passes only the report flag. Help passes
+  /// [_profileGuideKeys]: Report, then the profile, then Message.
+  Future<bool> _startProfileGuide(List<GlobalKey> keys) async {
     final token = ++_guideToken;
     final view = ShowcaseView.get();
     if (view.isShowcaseRunning) view.dismiss();
@@ -74,8 +75,8 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
     if (!mounted || token != _guideToken) return false;
     for (var i = 0; i < 10; i++) {
       if (!mounted || token != _guideToken) return false;
-      if (_profileGuideKeys.every(view.isTargetRendered)) {
-        view.startShowCase(_profileGuideKeys);
+      if (keys.every(view.isTargetRendered)) {
+        view.startShowCase(keys);
         return true;
       }
       await Future<void>.delayed(const Duration(milliseconds: 120));
@@ -119,7 +120,7 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
       _profileGuideScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        final started = await _startProfileGuide();
+        final started = await _startProfileGuide([_reportButtonShowcaseKey]);
         if (!mounted || !started) return;
         await ref
             .read(demoFlagsControllerProvider)
@@ -198,13 +199,14 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
         actions: [
           IconButton(
             tooltip: l10n.tabGuideAction,
-            onPressed: () => _startProfileGuide(),
+            onPressed: () => _startProfileGuide(_profileGuideKeys),
             icon: const Icon(Icons.help_outline),
           ),
           TourShowcase(
             showcaseKey: _reportButtonShowcaseKey,
             title: l10n.tourReportTitle,
             description: l10n.tourReportDescription,
+            hidePrevious: true,
             child: IconButton(
               icon: const Icon(Icons.flag_outlined),
               tooltip: l10n.reportUserAction,
@@ -225,7 +227,6 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
               showcaseKey: _profileHeaderShowcaseKey,
               title: l10n.tourStudentProfileTitle,
               description: l10n.tourStudentProfileDescription,
-              hidePrevious: true,
               child: Column(
                 children: [
                   Center(
@@ -251,7 +252,9 @@ class _MatchProfileScreenState extends ConsumerState<MatchProfileScreen> {
                     Center(
                       child: Text(
                         subtitleParts.join(' • '),
-                        style: const TextStyle(color: AppColors.mutedForeground),
+                        style: const TextStyle(
+                          color: AppColors.mutedForeground,
+                        ),
                       ),
                     ),
                   ],
