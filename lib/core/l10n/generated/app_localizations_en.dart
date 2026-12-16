@@ -2844,4 +2844,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationAnnouncementPublishedGeneric => 'Update';
+
+  @override
+  String get announcementsPinned => 'Pinned';
 }

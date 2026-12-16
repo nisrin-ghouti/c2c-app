@@ -94,14 +94,35 @@ class _AnnouncementBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 22,
-            height: 1.25,
-            color: AppColors.foreground,
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
+                  height: 1.25,
+                  color: AppColors.foreground,
+                ),
+              ),
+            ),
+            if (detail.pinned) ...[
+              const SizedBox(width: 8),
+              Tooltip(
+                message: AppLocalizations.of(context).announcementsPinned,
+                child: const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Icon(
+                    Icons.push_pin,
+                    size: 20,
+                    color: AppColors.primaryStrong,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 8),
         Text(

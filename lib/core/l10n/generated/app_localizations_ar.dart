@@ -2810,4 +2810,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationAnnouncementPublishedGeneric => 'تحديث';
+
+  @override
+  String get announcementsPinned => 'مثبّت';
 }

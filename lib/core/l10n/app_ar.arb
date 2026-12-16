@@ -899,5 +899,6 @@
       }
     }
   },
-  "notificationAnnouncementPublishedGeneric": "تحديث"
+  "notificationAnnouncementPublishedGeneric": "تحديث",
+  "announcementsPinned": "مثبّت"
 }

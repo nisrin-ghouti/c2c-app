@@ -10,7 +10,8 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
   @override
   Future<List<AnnouncementSummary>> listAnnouncements() async {
     final rows = await _remote.listAnnouncements();
-    return rows.map(_summaryFromRow).toList();
+    final items = rows.map(_summaryFromRow).toList()..sort(_byPinThenPublished);
+    return items;
   }
 
   @override
@@ -28,7 +29,22 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
       titleHe: row['title_he'] as String?,
       titleAr: row['title_ar'] as String?,
       publishedAt: DateTime.parse(row['published_at'] as String),
+      pinnedAt: _pinnedAt(row['pinned_at']),
     );
+  }
+
+  int _byPinThenPublished(AnnouncementSummary a, AnnouncementSummary b) {
+    if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+    if (a.pinned && a.pinnedAt != null && b.pinnedAt != null) {
+      final byPin = b.pinnedAt!.compareTo(a.pinnedAt!);
+      if (byPin != 0) return byPin;
+    }
+    return b.publishedAt.compareTo(a.publishedAt);
+  }
+
+  DateTime? _pinnedAt(Object? value) {
+    if (value is! String || value.isEmpty) return null;
+    return DateTime.parse(value);
   }
 
   AnnouncementDetail _detailFromRow(Map<String, dynamic> row) {
@@ -48,6 +64,7 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
       bodyHe: row['body_he'] as String?,
       bodyAr: row['body_ar'] as String?,
       publishedAt: DateTime.parse(row['published_at'] as String),
+      pinnedAt: _pinnedAt(row['pinned_at']),
       media: media,
     );
   }

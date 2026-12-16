@@ -2801,4 +2801,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get notificationAnnouncementPublishedGeneric => 'עדכון';
+
+  @override
+  String get announcementsPinned => 'מוצמד';
 }

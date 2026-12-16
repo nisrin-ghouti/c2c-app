@@ -5169,6 +5169,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get notificationAnnouncementPublishedGeneric;
+
+  /// No description provided for @announcementsPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get announcementsPinned;
 }
 
 class _AppLocalizationsDelegate

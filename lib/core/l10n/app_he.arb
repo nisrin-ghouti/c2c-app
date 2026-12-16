@@ -899,5 +899,6 @@
       }
     }
   },
-  "notificationAnnouncementPublishedGeneric": "עדכון"
+  "notificationAnnouncementPublishedGeneric": "עדכון",
+  "announcementsPinned": "מוצמד"
 }

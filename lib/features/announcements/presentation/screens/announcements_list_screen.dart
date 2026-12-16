@@ -156,6 +156,17 @@ class _AnnouncementCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (announcement.pinned) ...[
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: AppLocalizations.of(context).announcementsPinned,
+                  child: const Icon(
+                    Icons.push_pin,
+                    size: 18,
+                    color: AppColors.primaryStrong,
+                  ),
+                ),
+              ],
               Icon(
                 Icons.chevron_right,
                 color: unread ? AppColors.unread : AppColors.mutedForeground,

@@ -1325,5 +1325,6 @@
       }
     }
   },
-  "notificationAnnouncementPublishedGeneric": "Update"
+  "notificationAnnouncementPublishedGeneric": "Update",
+  "announcementsPinned": "Pinned"
 }
