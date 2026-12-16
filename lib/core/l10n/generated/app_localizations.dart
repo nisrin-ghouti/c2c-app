@@ -4546,6 +4546,18 @@ abstract class AppLocalizations {
   /// **'You can start using the app. Each tab has a guide button that explains only that tab.'**
   String get tourIntroDescription;
 
+  /// No description provided for @tourHomeHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure what each button does?'**
+  String get tourHomeHelpTitle;
+
+  /// No description provided for @tourHomeHelpDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the question mark icon to see an explanation of the buttons and options available on your current page. You can use it anytime to explore the app’s features and navigate with ease.'**
+  String get tourHomeHelpDescription;
+
   /// No description provided for @tabGuideAction.
   ///
   /// In en, this message translates to:

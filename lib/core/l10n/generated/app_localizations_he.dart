@@ -2449,6 +2449,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'אפשר להתחיל להשתמש באפליקציה. בכל לשונית יש כפתור הדרכה שמסביר רק את מה שמופיע בה.';
 
   @override
+  String get tourHomeHelpTitle => 'לא בטוחים מה כל כפתור עושה?';
+
+  @override
+  String get tourHomeHelpDescription =>
+      'לחיצה על אייקון סימן השאלה תציג הסבר על הכפתורים והאפשרויות בעמוד שבו אתם נמצאים. תוכלו להיעזר בו בכל עת כדי להכיר את תכונות האפליקציה ולהתמצא בה בקלות.';
+
+  @override
   String get tabGuideAction => 'הדרכה';
 
   @override

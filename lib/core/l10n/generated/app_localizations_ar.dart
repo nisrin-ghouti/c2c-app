@@ -2453,6 +2453,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكنكم البدء باستخدام التطبيق. في كل تبويب زر إرشادات يشرح ما يظهر في ذلك التبويب فقط.';
 
   @override
+  String get tourHomeHelpTitle => 'لستم متأكدين من وظيفة كل زر؟';
+
+  @override
+  String get tourHomeHelpDescription =>
+      'بالضغط على أيقونة علامة الاستفهام، سيظهر شرح للأزرار والخيارات المتاحة في الصفحة التي تتواجدون فيها. يمكنكم الاستعانة بها في أي وقت للتعرف على خصائص التطبيق والتنقل فيه بسهولة.';
+
+  @override
   String get tabGuideAction => 'إرشادات';
 
   @override

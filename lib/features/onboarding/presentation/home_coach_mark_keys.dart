@@ -20,6 +20,10 @@ abstract final class HomeCoachMarkKeys {
   static final announcementsBanner = GlobalKey();
   static final accessibilityButton = GlobalKey();
 
+  /// First-start spotlight on the Home tab's ? button. Kept out of
+  /// [homeButtonTourOrder] so the Help walk does not repeat it.
+  static final homeHelpButton = GlobalKey();
+
   static final List<GlobalKey> navTabs = [
     navHome,
     navMatches,

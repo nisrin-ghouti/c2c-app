@@ -2486,6 +2486,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can start using the app. Each tab has a guide button that explains only that tab.';
 
   @override
+  String get tourHomeHelpTitle => 'Not sure what each button does?';
+
+  @override
+  String get tourHomeHelpDescription =>
+      'Tap the question mark icon to see an explanation of the buttons and options available on your current page. You can use it anytime to explore the app’s features and navigate with ease.';
+
+  @override
   String get tabGuideAction => 'Guide';
 
   @override

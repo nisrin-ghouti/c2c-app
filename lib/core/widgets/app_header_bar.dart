@@ -17,6 +17,7 @@ class AppHeaderBar extends ConsumerWidget implements PreferredSizeWidget {
     required this.title,
     this.leading,
     this.onOpenGuide,
+    this.wrapGuideButton,
   });
 
   final String title;
@@ -27,6 +28,16 @@ class AppHeaderBar extends ConsumerWidget implements PreferredSizeWidget {
   /// Opens the guide for the tab this header belongs to. Omitted on screens
   /// that are not a root tab, so the button does not appear there.
   final VoidCallback? onOpenGuide;
+
+  /// Wraps the guide button. Home uses this for the first-start spotlight
+  /// on the question mark. Other tabs leave it unset.
+  final Widget Function(Widget child)? wrapGuideButton;
+
+  Widget _guideButton(Widget button) {
+    final wrap = wrapGuideButton;
+    if (wrap == null) return button;
+    return wrap(button);
+  }
 
   static void showComingSoon(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -52,10 +63,12 @@ class AppHeaderBar extends ConsumerWidget implements PreferredSizeWidget {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
       actions: [
         if (onOpenGuide != null)
-          IconButton(
-            tooltip: l10n.tabGuideAction,
-            onPressed: onOpenGuide,
-            icon: const Icon(Icons.help_outline),
+          _guideButton(
+            IconButton(
+              tooltip: l10n.tabGuideAction,
+              onPressed: onOpenGuide,
+              icon: const Icon(Icons.help_outline),
+            ),
           ),
         // Tapping the logo always returns to Home — `go` (not `push`) so it
         // switches the bottom-nav branch rather than stacking a second Home

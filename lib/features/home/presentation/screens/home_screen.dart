@@ -44,6 +44,45 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _tourLaunchScheduled = false;
 
+  /// One spotlight on the Home ? button, after the signed-in welcome.
+  /// The Help walk does not include this step.
+  Future<void> _showFirstRunHelpSpotlight() async {
+    final view = ShowcaseView.get();
+    final done = Completer<void>();
+    late final VoidCallback onFinish;
+    late final OnDismissCallback onDismiss;
+
+    void complete() {
+      if (done.isCompleted) return;
+      done.complete();
+      scheduleMicrotask(() {
+        view.removeOnFinishCallback(onFinish);
+        view.removeOnDismissCallback(onDismiss);
+      });
+    }
+
+    onFinish = complete;
+    onDismiss = (_) => complete();
+    view.addOnFinishCallback(onFinish);
+    view.addOnDismissCallback(onDismiss);
+
+    var started = false;
+    for (var i = 0; i < 15; i++) {
+      if (!mounted) break;
+      if (view.isTargetRendered(HomeCoachMarkKeys.homeHelpButton)) {
+        view.startShowCase([HomeCoachMarkKeys.homeHelpButton]);
+        started = true;
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+    if (!started) {
+      complete();
+      return;
+    }
+    await done.future;
+  }
+
   void _startHomeCoachMarkTour(ProviderContainer container) {
     final epoch = container.read(tourEpochProvider);
     late VoidCallback homeFinishListener;
@@ -141,6 +180,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onClose: () => Navigator.of(dialogContext).pop(),
           ),
         );
+        if (!context.mounted) return;
+
+        await _showFirstRunHelpSpotlight();
 
         // Mark accessibility seen before the Home flag, or the floating
         // button's own demo starts the moment the guide is recorded as seen.
@@ -163,7 +205,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: AppColors.background,
       appBar: AppHeaderBar(
         title: l10n.navHome,
-        onOpenGuide: () => requestTabGuide(ref, TabGuideTarget.home),
+        onOpenGuide: () {
+          final view = ShowcaseView.get();
+          if (view.isShowcaseRunning &&
+              view.getActiveShowcaseKey == HomeCoachMarkKeys.homeHelpButton) {
+            return;
+          }
+          requestTabGuide(ref, TabGuideTarget.home);
+        },
+        wrapGuideButton: (child) => ContextualShowcase(
+          showcaseKey: HomeCoachMarkKeys.homeHelpButton,
+          title: l10n.tourHomeHelpTitle,
+          description: l10n.tourHomeHelpDescription,
+          child: child,
+        ),
       ),
       body: SafeArea(
         bottom: false,
