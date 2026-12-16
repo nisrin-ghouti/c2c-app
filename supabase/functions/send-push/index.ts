@@ -150,6 +150,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     newSurveyBody: "A new survey is available",
     newAnnouncement: "Update: {title}",
     newAnnouncementGeneric: "Update",
+    newAnnouncementBody: "A new announcement from C2C",
     pointsEarned: "Points earned",
     pointsEarnedBody: "You earned {amount} points",
     reminderTomorrowTitle: "Your event is tomorrow",
@@ -186,6 +187,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     newSurveyBody: "זמין סקר חדש",
     newAnnouncement: "עדכון: {title}",
     newAnnouncementGeneric: "עדכון",
+    newAnnouncementBody: "הודעה חדשה מ־C2C",
     pointsEarned: "נצברו נקודות",
     pointsEarnedBody: "צברת {amount} נקודות",
     reminderTomorrowTitle: "האירוע שלכם מתקיים מחר",
@@ -222,6 +224,7 @@ const COPY: Record<Lang, Record<string, string>> = {
     newSurveyBody: "يتوفر استبيان جديد",
     newAnnouncement: "تحديث: {title}",
     newAnnouncementGeneric: "تحديث",
+    newAnnouncementBody: "إعلان جديد من C2C",
     pointsEarned: "تم ربح نقاط",
     pointsEarnedBody: "لقد ربحت {amount} نقطة",
     reminderTomorrowTitle: "حدثك غدًا",
@@ -297,10 +300,10 @@ function messageFor(
       return { title: t.newSurvey, body: eventTitle || t.newSurveyBody };
     case "announcement_published":
       return {
-        title: t.newAnnouncementGeneric,
-        body: eventTitle
+        title: eventTitle
           ? t.newAnnouncement.replace("{title}", eventTitle)
           : t.newAnnouncementGeneric,
+        body: t.newAnnouncementBody,
       };
     case "points_earned":
       return { title: t.pointsEarned, body: t.pointsEarnedBody.replace("{amount}", String(n("amount"))) };
