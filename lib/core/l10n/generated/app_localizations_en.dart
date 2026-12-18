@@ -679,6 +679,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get championsFirstPlaceLabel =>
+      'Well done, you\'re in first place! Keep earning points and hold the lead. 🏆';
+
+  @override
+  String get championsPodiumOpenSpot =>
+      'This place is waiting for you!\nEarn points and claim it 🏆';
+
+  @override
   String get championsUnranked =>
       'You haven\'t earned any points this month yet.';
 

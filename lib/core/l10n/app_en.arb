@@ -284,6 +284,8 @@
   "championsMyRankLabel": "My ranking",
   "championsMyPointsLabel": "My points this month",
   "championsGapLabel": "{gap} points to pass {name}",
+  "championsFirstPlaceLabel": "Well done, you're in first place! Keep earning points and hold the lead. 🏆",
+  "championsPodiumOpenSpot": "This place is waiting for you!\nEarn points and claim it 🏆",
   "@championsGapLabel": {
     "placeholders": {
       "gap": {

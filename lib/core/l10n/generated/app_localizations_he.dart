@@ -666,6 +666,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get championsFirstPlaceLabel =>
+      'כל הכבוד, אתם במקום הראשון! המשיכו לצבור נקודות ולשמור על ההובלה. 🏆';
+
+  @override
+  String get championsPodiumOpenSpot =>
+      'המקום הזה מחכה לכם!\nצברו נקודות ותפסו אותו 🏆';
+
+  @override
   String get championsUnranked => 'עדיין לא צברת נקודות החודש.';
 
   @override

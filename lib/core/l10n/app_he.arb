@@ -218,6 +218,8 @@
   "championsMyRankLabel": "הדירוג שלי",
   "championsMyPointsLabel": "הנקודות שלי החודש",
   "championsGapLabel": "‎{gap} נק' כדי לעקוף את {name}",
+  "championsFirstPlaceLabel": "כל הכבוד, אתם במקום הראשון! המשיכו לצבור נקודות ולשמור על ההובלה. 🏆",
+  "championsPodiumOpenSpot": "המקום הזה מחכה לכם!\nצברו נקודות ותפסו אותו 🏆",
   "championsUnranked": "עדיין לא צברת נקודות החודש.",
   "championsListTitle": "נקודות החודש",
   "championsHeroMonthPrefix": "אלופי",

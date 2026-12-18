@@ -1324,6 +1324,18 @@ abstract class AppLocalizations {
   /// **'{gap} points to pass {name}'**
   String championsGapLabel(int gap, String name);
 
+  /// No description provided for @championsFirstPlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done, you\'re in first place! Keep earning points and hold the lead. 🏆'**
+  String get championsFirstPlaceLabel;
+
+  /// No description provided for @championsPodiumOpenSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'This place is waiting for you!\nEarn points and claim it 🏆'**
+  String get championsPodiumOpenSpot;
+
   /// No description provided for @championsUnranked.
   ///
   /// In en, this message translates to:

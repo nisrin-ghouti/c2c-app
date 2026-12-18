@@ -107,7 +107,16 @@ class MyRankCard extends StatelessWidget {
               ),
             ],
           ),
-          if (myRank.aboveName != null &&
+          if (rank == 1) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.championsFirstPlaceLabel,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ] else if (myRank.aboveName != null &&
               myRank.gap != null &&
               myRank.gap! >= 0) ...[
             const SizedBox(height: 10),
