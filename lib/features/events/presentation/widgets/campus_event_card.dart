@@ -191,9 +191,49 @@ class CampusEventCard extends StatelessWidget {
                               icon: Icons.location_on_outlined,
                               text: location,
                             ),
-                          _MetaRow(
-                            icon: Icons.calendar_today_outlined,
-                            text: date,
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 13,
+                                  color: AppColors.mutedForeground,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    date,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.mutedForeground,
+                                    ),
+                                  ),
+                                ),
+                                if (event.isRepeated)
+                                  Transform.translate(
+                                    // Sits on the left of the date line. In
+                                    // Arabic and Hebrew that edge is the end.
+                                    offset: Offset(
+                                      Directionality.of(context) ==
+                                              TextDirection.rtl
+                                          ? -8
+                                          : 0,
+                                      0,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 8,
+                                      ),
+                                      child: RepeatedEventBadge(
+                                        label: l10n.eventRepeatedLabel,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Wrap(
@@ -268,6 +308,45 @@ class CampusEventCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Light purple pill for a repeated event, with the repeat icon on the
+/// leading side.
+class RepeatedEventBadge extends StatelessWidget {
+  const RepeatedEventBadge({super.key, required this.label});
+
+  final String label;
+
+  static const _background = Color(0xFFF3EAFE);
+  static const _foreground = AppColors.primaryStrong;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: _background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.sync, size: 14, color: _foreground),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: _foreground,
+              height: 1.1,
+            ),
+          ),
+        ],
       ),
     );
   }

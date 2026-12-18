@@ -25,6 +25,7 @@ import '../attendance_confirm_message.dart';
 import '../attendance_presence.dart';
 import '../controllers/event_actions_controller.dart';
 import '../providers/events_providers.dart';
+import '../widgets/campus_event_card.dart';
 import '../widgets/event_profile_body.dart';
 import 'event_attendance_scan_screen.dart';
 import 'event_create_edit_screen.dart';
@@ -295,8 +296,9 @@ class EventDetailScreen extends ConsumerWidget {
     // events can never be in this state. While the lookup is in flight the
     // answer is "not pending", which keeps the existing CTA on screen instead
     // of flashing a status that may not apply.
-    final acceptedProgramIds =
-        ref.watch(myAcceptedProgramIdsProvider).valueOrNull;
+    final acceptedProgramIds = ref
+        .watch(myAcceptedProgramIdsProvider)
+        .valueOrNull;
     final awaitingAcceptance = event.isAwaitingAcceptance(acceptedProgramIds);
     final acceptedOntoProgram =
         event.eventKind == EventKind.program &&
@@ -341,7 +343,9 @@ class EventDetailScreen extends ConsumerWidget {
                 children: [
                   // Type/category pills sit above the spec-ordered profile —
                   // they're chrome, not one of the spec's profile fields.
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       if (event.category != null && event.category!.isNotEmpty)
                         _Pill(
@@ -353,14 +357,14 @@ class EventDetailScreen extends ConsumerWidget {
                           ),
                           background: AppColors.peach,
                         ),
-                      if (event.category != null && event.category!.isNotEmpty)
-                        const SizedBox(width: 8),
                       _Pill(
                         text: event.eventKind == EventKind.program
                             ? l10n.eventTypeProgram
                             : l10n.eventTypeSingle,
                         background: AppColors.sky,
                       ),
+                      if (event.isRepeated)
+                        RepeatedEventBadge(label: l10n.eventRepeatedLabel),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -618,9 +622,7 @@ class _CancelRegistrationButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.destructive,
         minimumSize: const Size.fromHeight(48),
-        side: BorderSide(
-          color: AppColors.destructive.withValues(alpha: 0.45),
-        ),
+        side: BorderSide(color: AppColors.destructive.withValues(alpha: 0.45)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
       ),
@@ -774,10 +776,7 @@ class _CtaSection extends StatelessWidget {
     }
     if (_isProgram &&
         event.registrationStatus != EventRegistrationStatus.notRegistered) {
-      return _stack([
-        _programCta(),
-        if (canCancel) _cancelButton(),
-      ]);
+      return _stack([_programCta(), if (canCancel) _cancelButton()]);
     }
     switch (event.registrationStatus) {
       case EventRegistrationStatus.attended:

@@ -760,6 +760,12 @@ abstract class AppLocalizations {
   /// **'Upcoming'**
   String get eventUpcomingTag;
 
+  /// No description provided for @eventRepeatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring Meetings'**
+  String get eventRepeatedLabel;
+
   /// No description provided for @eventRegisteredLabel.
   ///
   /// In en, this message translates to:
@@ -4855,7 +4861,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoChatMeetingMessage.
   ///
   /// In en, this message translates to:
-  /// **'From here you can arrange a meeting with the student you\'re chatting with. Set up a meeting, meet on campus and earn points together! A first meeting with a new student earns each of you 25 points, a second meeting with the same student 10 points, and a third meeting onward, 5 points. Please note: you can arrange one meeting per day with the same student, and up to 5 meetings with different students on the same day.'**
+  /// **'From here you can arrange a meeting with the student you\'re chatting with. Set up a meeting, meet on campus and earn points together! A first meeting with a new student earns each of you 25 points, a second meeting with the same student 10 points, And from a third meeting onward, 5 points with the same student. Please note: you can arrange one meeting per day with the same student, and up to 5 meetings with different students on the same day.'**
   String get demoChatMeetingMessage;
 
   /// No description provided for @tourBenefitsStatusTitle.

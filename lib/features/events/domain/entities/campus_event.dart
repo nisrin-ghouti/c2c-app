@@ -29,6 +29,7 @@ class CampusEvent {
     this.imageUrl,
     this.description,
     this.eventKind = EventKind.single,
+    this.seriesId,
     this.acceptanceMode,
     this.checkInMethod = CheckInMethod.both,
     this.approvalStatus = EventApprovalStatus.approved,
@@ -88,6 +89,13 @@ class CampusEvent {
   final String? imageUrl;
   final String? description;
   final EventKind eventKind;
+
+  /// Shared id when this event was created as one date of a repeated series.
+  /// Null for a one-off event.
+  final String? seriesId;
+
+  /// True when this date belongs to a repeated series.
+  bool get isRepeated => seriesId != null && seriesId!.isNotEmpty;
 
   /// Null when the row was loaded without `acceptance_mode`. [resolvedAcceptanceMode]
   /// then keeps the historical rule: programs wait for an organizer, one-time
@@ -271,6 +279,7 @@ class CampusEvent {
       imageUrl: imageUrl,
       description: description,
       eventKind: eventKind,
+      seriesId: seriesId,
       acceptanceMode: acceptanceMode,
       checkInMethod: checkInMethod,
       approvalStatus: approvalStatus ?? this.approvalStatus,

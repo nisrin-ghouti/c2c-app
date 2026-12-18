@@ -443,6 +443,7 @@ class EventsRepositoryImpl implements EventsRepository {
       eventKind: EventKind.fromDbValue(
         (row['event_kind'] as String?) ?? 'single',
       ),
+      seriesId: row['series_id'] as String?,
       acceptanceMode: AcceptanceMode.tryParse(
         row['acceptance_mode'] as String?,
       ),
