@@ -50,8 +50,11 @@ where reason in ('meeting_first', 'meeting_second', 'meeting_repeat')
 group by user_id, created_at::date
 having count(distinct metadata->>'other_user_id') > 5;
 
--- B3. Point amounts that don't match the tier they claim.
---     Expected: no rows. (first=25, second=20, repeat=10)
+-- B3. Point amounts that don't match a known tier.
+--     Expected: no rows.
+--     Current tiers: first=25, second=10, repeat=5.
+--     20 and 10 remain valid for second and repeat awards made before
+--     20261218211600_meeting_point_tiers.
 select
   'B3 wrong amount for tier' as violation,
   reason,
@@ -59,8 +62,8 @@ select
   count(*) as occurrences
 from public.point_transactions
 where (reason = 'meeting_first'  and amount <> 25)
-   or (reason = 'meeting_second' and amount <> 20)
-   or (reason = 'meeting_repeat' and amount <> 10)
+   or (reason = 'meeting_second' and amount not in (10, 20))
+   or (reason = 'meeting_repeat' and amount not in (5, 10))
 group by reason, amount;
 
 -- ============================================================ C. tier ordering

@@ -2663,7 +2663,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoChatMeetingMessage =>
-      'From here you can arrange a meeting with the student you\'re chatting with. Set up a meeting, meet on campus and earn points together! A first meeting with a new student earns each of you 25 points, a second meeting with the same student 20 points, and a third meeting 10 points. Please note: you can arrange one meeting per day with the same student, and up to 5 meetings with different students on the same day.';
+      'From here you can arrange a meeting with the student you\'re chatting with. Set up a meeting, meet on campus and earn points together! A first meeting with a new student earns each of you 25 points, a second meeting with the same student 10 points, and a third meeting onward, 5 points. Please note: you can arrange one meeting per day with the same student, and up to 5 meetings with different students on the same day.';
 
   @override
   String get tourBenefitsStatusTitle => 'My status';
