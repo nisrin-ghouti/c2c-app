@@ -600,11 +600,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get howToEarnSecondMeeting =>
-      'פגישה שנייה עם אותו/ה סטודנט/ית: +20 לכל אחד';
+      'פגישה שנייה עם אותו/ה סטודנט/ית: +10 לכל אחד';
 
   @override
   String get howToEarnRepeatMeeting =>
-      'פגישה שלישית ואילך עם אותו/ה סטודנט/ית: +10 לכל אחד';
+      'פגישה שלישית ואילך עם אותו/ה סטודנט/ית: +5 לכל אחד';
 
   @override
   String get reasonEventAttendance => 'השתתפות באירוע';

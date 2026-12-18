@@ -1201,13 +1201,13 @@ abstract class AppLocalizations {
   /// No description provided for @howToEarnSecondMeeting.
   ///
   /// In en, this message translates to:
-  /// **'Second meeting with the same student: +20 each'**
+  /// **'Second meeting with the same student: +10 each'**
   String get howToEarnSecondMeeting;
 
   /// No description provided for @howToEarnRepeatMeeting.
   ///
   /// In en, this message translates to:
-  /// **'Third meeting onward with the same student: +10 each'**
+  /// **'Third meeting onward with the same student: +5 each'**
   String get howToEarnRepeatMeeting;
 
   /// No description provided for @reasonEventAttendance.

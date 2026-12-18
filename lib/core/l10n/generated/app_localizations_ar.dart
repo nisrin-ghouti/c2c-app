@@ -603,11 +603,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get howToEarnFirstMeeting => 'لقاء أول مع طالب/ة جديد/ة: +25 لكل شخص';
 
   @override
-  String get howToEarnSecondMeeting => 'لقاء ثانٍ مع نفس الطالب/ة: +20 لكل شخص';
+  String get howToEarnSecondMeeting => 'لقاء ثانٍ مع نفس الطالب/ة: +10 لكل شخص';
 
   @override
   String get howToEarnRepeatMeeting =>
-      'اللقاء الثالث فما فوق مع نفس الطالب/ة: +10 لكل شخص';
+      'اللقاء الثالث فما فوق مع نفس الطالب/ة: +5 لكل شخص';
 
   @override
   String get reasonEventAttendance => 'المشاركة في فعالية';

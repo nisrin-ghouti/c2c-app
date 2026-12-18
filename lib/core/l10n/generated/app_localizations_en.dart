@@ -613,11 +613,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howToEarnSecondMeeting =>
-      'Second meeting with the same student: +20 each';
+      'Second meeting with the same student: +10 each';
 
   @override
   String get howToEarnRepeatMeeting =>
-      'Third meeting onward with the same student: +10 each';
+      'Third meeting onward with the same student: +5 each';
 
   @override
   String get reasonEventAttendance => 'Event participation';
