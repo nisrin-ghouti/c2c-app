@@ -93,10 +93,12 @@ class EventActionsController extends StateNotifier<Set<String>> {
     final key = sessionId ?? eventId;
     state = {...state, key};
     try {
-      final blocked = await _outsidePinnedPlace(eventId, sessionId);
-      if (blocked != null) return blocked;
+      // Time first. A student who is far away and early should hear that the
+      // event has not started, not that they need to come closer.
       final timing = await _outsideConfirmWindow(eventId, sessionId);
       if (timing != null) return timing;
+      final blocked = await _outsidePinnedPlace(eventId, sessionId);
+      if (blocked != null) return blocked;
       final result = await _ref.read(confirmOwnAttendanceProvider)(
         eventId,
         sessionId: sessionId,

@@ -375,12 +375,9 @@ class _SessionsTable extends StatelessWidget {
                     const SizedBox(width: _whenGap),
                     Expanded(
                       flex: 2,
-                      child: Text(
-                        _sessionLocation(sessions[i], sessionLanguageCode),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.mutedForeground,
-                        ),
+                      child: _SessionLocationLink(
+                        session: sessions[i],
+                        languageCode: sessionLanguageCode,
                       ),
                     ),
                     if (showAttendance)
@@ -447,16 +444,57 @@ class _SessionAttendance extends StatelessWidget {
   }
 }
 
-/// A session's venue in [languageCode], or an em dash when it has none.
-String _sessionLocation(EventSession session, String languageCode) {
-  final value = session.localizedLocation(languageCode)?.trim();
-  final room = session.localizedLocationDetail(languageCode)?.trim();
-  final parts = <String>[
-    if (value != null && value.isNotEmpty) value,
-    if (room != null && room.isNotEmpty) room,
-  ];
-  if (parts.isEmpty) return '—';
-  return parts.join(' · ');
+/// A session's venue as a Google Maps link.
+///
+/// The visible text is still the address plus the room. The search uses the
+/// saved pin when there is one, otherwise the address alone — the room is not
+/// part of the query. A room with neither an address nor a pin stays plain
+/// text, and a session with no place at all stays an em dash.
+class _SessionLocationLink extends StatelessWidget {
+  const _SessionLocationLink({
+    required this.session,
+    required this.languageCode,
+  });
+
+  final EventSession session;
+  final String languageCode;
+
+  static const _plain = TextStyle(
+    fontSize: 12,
+    color: AppColors.mutedForeground,
+    height: 1.3,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final address = session.localizedLocation(languageCode)?.trim();
+    final room = session.localizedLocationDetail(languageCode)?.trim();
+    final hasAddress = address != null && address.isNotEmpty;
+    final hasRoom = room != null && room.isNotEmpty;
+    final hasPin = session.latitude != null && session.longitude != null;
+    final label = [
+      if (hasAddress) address,
+      if (hasRoom) room,
+    ].join(' · ');
+
+    if (label.isEmpty) return const Text('—', style: _plain);
+    if (!hasAddress && !hasPin) return Text(label, style: _plain);
+
+    return PlaceLocationLink(
+      label: label,
+      query: hasAddress ? address : null,
+      latitude: session.latitude,
+      longitude: session.longitude,
+      showIcon: false,
+      textStyle: const TextStyle(
+        fontSize: 12,
+        height: 1.3,
+        color: AppColors.primaryStrong,
+        decoration: TextDecoration.underline,
+        decorationColor: AppColors.primaryStrong,
+      ),
+    );
+  }
 }
 
 class _ImageFallback extends StatelessWidget {

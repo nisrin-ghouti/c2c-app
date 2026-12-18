@@ -44,7 +44,7 @@ class EventPlaceSnippet extends StatelessWidget {
           ),
         if (hasAddress || _hasPin) ...[
           if (title != null && title.isNotEmpty) const SizedBox(height: 2),
-          _LocationLink(
+          PlaceLocationLink(
             latitude: latitude,
             longitude: longitude,
             label: linkLabel,
@@ -60,16 +60,21 @@ class EventPlaceSnippet extends StatelessWidget {
   }
 }
 
-/// Directions icon and address as a single control that opens Google Maps.
+/// Address as one control that opens Google Maps.
 ///
-/// The icon stays on the start edge of the text, so a long address wraps
-/// beside it instead of leaving the icon on the far side of the card.
-class _LocationLink extends StatelessWidget {
-  const _LocationLink({
+/// With [showIcon], the directions icon stays on the start edge of the text,
+/// so a long address wraps beside it instead of leaving the icon on the far
+/// side of the card. The sessions table turns the icon off: that column is
+/// already only a couple of words wide.
+class PlaceLocationLink extends StatelessWidget {
+  const PlaceLocationLink({
+    super.key,
     required this.label,
     this.query,
     this.latitude,
     this.longitude,
+    this.textStyle,
+    this.showIcon = true,
   });
 
   /// What the row shows. A pin with no address uses the "Open in Maps" label.
@@ -80,10 +85,24 @@ class _LocationLink extends StatelessWidget {
   final String? query;
   final double? latitude;
   final double? longitude;
+  final TextStyle? textStyle;
+
+  /// Directions icon beside the label. Off in a narrow table cell.
+  final bool showIcon;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final text = Text(
+      label,
+      style:
+          textStyle ??
+          const TextStyle(
+            color: AppColors.primaryStrong,
+            decoration: TextDecoration.underline,
+            decorationColor: AppColors.primaryStrong,
+          ),
+    );
 
     return InkWell(
       onTap: () async {
@@ -98,30 +117,23 @@ class _LocationLink extends StatelessWidget {
         );
       },
       borderRadius: BorderRadius.circular(8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 1),
-            child: Icon(
-              Icons.directions_outlined,
-              size: 18,
-              color: AppColors.primaryStrong,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.primaryStrong,
-                decoration: TextDecoration.underline,
-                decorationColor: AppColors.primaryStrong,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: showIcon
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.directions_outlined,
+                    size: 18,
+                    color: AppColors.primaryStrong,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: text),
+              ],
+            )
+          : text,
     );
   }
 }
