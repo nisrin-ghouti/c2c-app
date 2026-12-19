@@ -12,6 +12,7 @@ import '../../../../core/utils/initials.dart';
 import '../../../../core/widgets/app_header_bar.dart';
 import '../../../../core/widgets/initials_avatar.dart';
 import '../../../events/domain/entities/campus_event.dart';
+import '../../../events/presentation/widgets/campus_event_card.dart';
 import '../../../onboarding/domain/entities/demo_key.dart';
 import '../../../onboarding/presentation/controllers/demo_flags_controller.dart';
 import '../../../onboarding/presentation/controllers/guided_matching_tour_controller.dart';
@@ -442,13 +443,60 @@ class _Hero extends ConsumerWidget {
 /// Distinct from the "Upcoming Events" stat card higher up the page, which
 /// counts every future event with no horizon. Both used to be titled
 /// "Upcoming Events", which read as the same section twice.
-class _CampusEventsSection extends ConsumerWidget {
+class _CampusEventsSection extends ConsumerStatefulWidget {
   const _CampusEventsSection({required this.l10n});
 
   final AppLocalizations l10n;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CampusEventsSection> createState() =>
+      _CampusEventsSectionState();
+}
+
+class _CampusEventsSectionState extends ConsumerState<_CampusEventsSection> {
+  static const _pageSize = 5;
+
+  final ScrollController _scroll = ScrollController();
+
+  /// How many of the already-loaded next-month events the row is showing.
+  /// Starts at five and grows by five each time the row is scrolled to its end.
+  int _visible = _pageSize;
+  int _total = 0;
+
+  /// True until the user reaches the end, so one gesture reveals one page
+  /// instead of every remaining event.
+  bool _armed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_onScroll);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients || _visible >= _total) return;
+    final position = _scroll.position;
+    if (position.maxScrollExtent <= 0) return;
+    final atEnd = position.pixels >= position.maxScrollExtent - 48;
+    if (!atEnd) {
+      _armed = true;
+      return;
+    }
+    if (!_armed) return;
+    _armed = false;
+    setState(() => _visible += _pageSize);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.l10n;
     final eventsAsync = ref.watch(eventsNextThirtyDaysProvider);
 
     return Padding(
@@ -492,10 +540,13 @@ class _CampusEventsSection extends ConsumerWidget {
                   ),
                 );
               }
-              final preview = events.take(5).toList();
+              _total = events.length;
+              final shown = _visible < events.length ? _visible : events.length;
+              final preview = events.take(shown).toList();
               return SizedBox(
-                height: 190,
+                height: 214,
                 child: ListView.separated(
+                  controller: _scroll,
                   scrollDirection: Axis.horizontal,
                   itemCount: preview.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
@@ -662,6 +713,7 @@ class _EventPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final start = event.startsAt.toLocal();
     final languageCode = Localizations.localeOf(context).languageCode;
     final title = event.localizedTitle(languageCode);
@@ -711,6 +763,10 @@ class _EventPreviewCard extends StatelessWidget {
                     icon: Icons.calendar_today_outlined,
                     text: dateLine,
                   ),
+                  if (event.isRepeated) ...[
+                    const SizedBox(height: 6),
+                    RepeatedEventBadge(label: l10n.eventRepeatedLabel),
+                  ],
                   if (location != null && location.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     _MetaLine(icon: Icons.location_on_outlined, text: location),
